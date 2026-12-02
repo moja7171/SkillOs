@@ -10,16 +10,39 @@
     "video": "هشدار مدرس: قبل از پیشنهاد صف، مطمئن شو IT مشتری بلده موتور صف رو راه بندازه و نگه داره.",
     "analogy": "صندوق ورودی نامه‌های اداره: نامه‌رسان نامه رو می‌ندازه و می‌ره، کارمند به نوبت برمی‌داره."
   },
+  "diagram": "<svg viewBox=\"0 0 420 150\" role=\"img\" aria-label=\"دستگاه‌ها با REST به Receiver، Receiver با صف به Handler، کاربر با REST به Info، و همه با صف به سرویس لاگ\"><text class=\"muted\" x=\"395\" y=\"34\" text-anchor=\"middle\">IoT</text><g class=\"line\"><line x1=\"380\" y1=\"30\" x2=\"352\" y2=\"30\"/></g><text class=\"muted\" x=\"374\" y=\"18\" text-anchor=\"middle\">REST</text><rect class=\"box\" x=\"262\" y=\"14\" width=\"90\" height=\"32\" rx=\"6\"/><text x=\"307\" y=\"35\" text-anchor=\"middle\">Receiver</text><g class=\"line\"><line x1=\"262\" y1=\"30\" x2=\"188\" y2=\"30\"/></g><text class=\"new\" x=\"225\" y=\"22\" text-anchor=\"middle\">صف</text><rect class=\"accent\" x=\"98\" y=\"14\" width=\"90\" height=\"32\" rx=\"6\"/><text class=\"strong\" x=\"143\" y=\"35\" text-anchor=\"middle\">Handler</text><rect class=\"box\" x=\"10\" y=\"80\" width=\"80\" height=\"32\" rx=\"6\"/><text x=\"50\" y=\"101\" text-anchor=\"middle\">Info</text><text class=\"muted\" x=\"50\" y=\"138\" text-anchor=\"middle\">REST ← مرورگر</text><g class=\"line\"><line x1=\"50\" y1=\"112\" x2=\"50\" y2=\"124\"/></g><rect class=\"muted\" x=\"260\" y=\"96\" width=\"140\" height=\"32\" rx=\"6\"/><text x=\"330\" y=\"117\" text-anchor=\"middle\">سرویس لاگ</text><g class=\"line\"><line x1=\"307\" y1=\"46\" x2=\"330\" y2=\"96\"/><line x1=\"143\" y1=\"46\" x2=\"300\" y2=\"96\"/><line x1=\"90\" y1=\"96\" x2=\"260\" y2=\"112\"/></g><text class=\"new\" x=\"330\" y=\"144\" text-anchor=\"middle\">صف لاگ</text></svg>",
   "mistake": "لاگ‌ها رو با یه فراخوانی REST برای هر رکورد به سرویس لاگ فرستادن.",
   "connects_to": [
-    { "lesson": "messaging", "why": "معیارها و روش‌هایی که اینجا به کار رفتن." },
-    { "lesson": "it-support", "why": "صف فقط وقتی که کسی بلده نگهش داره." }
+    {
+      "lesson": "messaging",
+      "why": "معیارها و روش‌هایی که اینجا به کار رفتن."
+    },
+    {
+      "lesson": "it-support",
+      "why": "صف فقط وقتی که کسی بلده نگهش داره."
+    }
   ],
   "checks": [
-    { "level": "recall", "q": "روش پیام‌رسانی هر بخش IO2 چیه؟", "a": "Receiver: REST؛ Receiver به Handler: صف؛ Info: REST؛ لاگ‌ها به سرویس لاگ: صف." },
-    { "level": "why", "q": "چرا بین Receiver و Handler صف انتخاب شد نه REST؟", "a": "با REST، Receiver باید منتظر Handler بمونه و خطاهاش رو مدیریت کنه که performance حیاتی‌اش رو خراب می‌کنه؛ صف ترتیب و قابل‌اعتماد بودن هم می‌ده." },
-    { "level": "apply", "q": "چرا برای لاگ‌ها دیتابیس به‌جای صف انتخاب نشد؟", "a": "چون دیتابیس اینجا فقط یه ذخیره‌ی موقت بود که هر رکورد بعد از خوندن پاک می‌شه؛ یعنی دوباره ساختن صف. بهتره خود صف استفاده بشه." },
-    { "level": "scenario", "q": "IT مشتری هیچ تجربه‌ای با موتور صف نداره و حاضر نیست یاد بگیره. به‌عنوان tech lead برای Receiver به Handler چه جایگزینی بررسی می‌کنی؟", "a": "یه صف مدیریت‌شده‌ی کلاود که نگهداری نمی‌خواد، یا روش ساده‌تر با شانس موفقیت بیشتر؛ و اثرش روی performance Receiver و قابل‌اعتماد بودن رو با مشتری شفاف می‌کنی." }
+    {
+      "level": "recall",
+      "q": "روش پیام‌رسانی هر بخش IO2 چیه؟",
+      "a": "Receiver: REST؛ Receiver به Handler: صف؛ Info: REST؛ لاگ‌ها به سرویس لاگ: صف."
+    },
+    {
+      "level": "why",
+      "q": "چرا بین Receiver و Handler صف انتخاب شد نه REST؟",
+      "a": "با REST، Receiver باید منتظر Handler بمونه و خطاهاش رو مدیریت کنه که performance حیاتی‌اش رو خراب می‌کنه؛ صف ترتیب و قابل‌اعتماد بودن هم می‌ده."
+    },
+    {
+      "level": "apply",
+      "q": "چرا برای لاگ‌ها دیتابیس به‌جای صف انتخاب نشد؟",
+      "a": "چون دیتابیس اینجا فقط یه ذخیره‌ی موقت بود که هر رکورد بعد از خوندن پاک می‌شه؛ یعنی دوباره ساختن صف. بهتره خود صف استفاده بشه."
+    },
+    {
+      "level": "scenario",
+      "q": "IT مشتری هیچ تجربه‌ای با موتور صف نداره و حاضر نیست یاد بگیره. به‌عنوان tech lead برای Receiver به Handler چه جایگزینی بررسی می‌کنی؟",
+      "a": "یه صف مدیریت‌شده‌ی کلاود که نگهداری نمی‌خواد، یا روش ساده‌تر با شانس موفقیت بیشتر؛ و اثرش روی performance Receiver و قابل‌اعتماد بودن رو با مشتری شفاف می‌کنی."
+    }
   ],
   "reflect": "توی سیستم شما لاگ‌ها چطور به مقصد می‌رسن، و زیر بار سنگین چه اتفاقی براشون می‌افته؟"
 }

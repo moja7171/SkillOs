@@ -10,16 +10,39 @@
     "video": "جدول API چهار متد با مسیر و کدهای ۲۰۰/۴۰۴ که باید عیناً توی سند معماری بیاد.",
     "analogy": "آدرس پستی: استان، شهر، خیابون، پلاک؛ ولی «بین ساعت ۹ تا ۵ تحویل بدید» جزو آدرس نیست، یه یادداشته."
   },
+  "diagram": "<svg viewBox=\"0 0 420 110\" role=\"img\" aria-label=\"آناتومی مسیر REST: houses و devices و updates موجودیت‌ان و توی مسیر میان؛ from و to پارامترن و توی query string\"><text x=\"210\" y=\"40\" text-anchor=\"middle\" style=\"font-size:14px;direction:ltr\">GET /houses/{id}/devices/updates?from=…&amp;to=…</text><g class=\"line\"><line x1=\"60\" y1=\"50\" x2=\"250\" y2=\"50\"/></g><g class=\"line new\"><line x1=\"262\" y1=\"50\" x2=\"380\" y2=\"50\"/></g><text class=\"muted\" x=\"155\" y=\"72\" text-anchor=\"middle\">موجودیت‌ها (مسیر)</text><text class=\"new\" x=\"320\" y=\"72\" text-anchor=\"middle\">پارامتر (query)</text><text class=\"muted\" x=\"210\" y=\"100\" text-anchor=\"middle\">۲۰۰ موفق · ۴۰۴ خونه یا دستگاه نیست</text></svg>",
   "mistake": "`/houses/12/devices/updates/2024-01-01/2024-02-01` یا برگردوندن ۲۰۰ با بدنه‌ی خالی برای خونه‌ای که وجود نداره.",
   "connects_to": [
-    { "lesson": "web-api", "why": "REST: موجودیت با URL و فعل HTTP." },
-    { "lesson": "components-drill-down-section", "why": "جدول API همون چیزیه که توی جزئیات اجزا میاد." }
+    {
+      "lesson": "web-api",
+      "why": "REST: موجودیت با URL و فعل HTTP."
+    },
+    {
+      "lesson": "components-drill-down-section",
+      "why": "جدول API همون چیزیه که توی جزئیات اجزا میاد."
+    }
   ],
   "checks": [
-    { "level": "recall", "q": "مسیر REST برای «به‌روزرسانی‌های همه‌ی دستگاه‌های یه خونه در یه بازه» چیه؟", "a": "`GET /houses/{houseId}/devices/updates?from={date}&to={date}`." },
-    { "level": "why", "q": "چرا from و to توی query string ان نه توی مسیر؟", "a": "چون مسیر برای موجودیت‌های واقعی (خونه، دستگاه، به‌روزرسانی)ـه؛ بازه‌ی زمانی فقط یه پارامتر فیلتره، نه موجودیت." },
-    { "level": "apply", "q": "مسیر و کدهای پاسخ «وضعیت فعلی دستگاه ۷ از خونه‌ی ۱۲» رو بنویس.", "a": "`GET /houses/12/devices/7/status`؛ ۲۰۰ با وضعیت، ۴۰۴ اگه خونه یا دستگاه نباشه." },
-    { "level": "scenario", "q": "تیم front-end شکایت داره که API همیشه ۲۰۰ برمی‌گردونه و باید متن خطا رو parse کنن. به‌عنوان tech lead چه قاعده‌ای می‌ذاری؟", "a": "کدهای پاسخ باید معنای واقعی رو بگن (۲۰۰، ۴۰۰، ۴۰۴، ۵۰۰) و توی جدول API سند برای هر متد ثبت بشن؛ بعد قدم‌به‌قدم endpointها اصلاح بشن." }
+    {
+      "level": "recall",
+      "q": "مسیر REST برای «به‌روزرسانی‌های همه‌ی دستگاه‌های یه خونه در یه بازه» چیه؟",
+      "a": "`GET /houses/{houseId}/devices/updates?from={date}&to={date}`."
+    },
+    {
+      "level": "why",
+      "q": "چرا from و to توی query string ان نه توی مسیر؟",
+      "a": "چون مسیر برای موجودیت‌های واقعی (خونه، دستگاه، به‌روزرسانی)ـه؛ بازه‌ی زمانی فقط یه پارامتر فیلتره، نه موجودیت."
+    },
+    {
+      "level": "apply",
+      "q": "مسیر و کدهای پاسخ «وضعیت فعلی دستگاه ۷ از خونه‌ی ۱۲» رو بنویس.",
+      "a": "`GET /houses/12/devices/7/status`؛ ۲۰۰ با وضعیت، ۴۰۴ اگه خونه یا دستگاه نباشه."
+    },
+    {
+      "level": "scenario",
+      "q": "تیم front-end شکایت داره که API همیشه ۲۰۰ برمی‌گردونه و باید متن خطا رو parse کنن. به‌عنوان tech lead چه قاعده‌ای می‌ذاری؟",
+      "a": "کدهای پاسخ باید معنای واقعی رو بگن (۲۰۰، ۴۰۰، ۴۰۴، ۵۰۰) و توی جدول API سند برای هر متد ثبت بشن؛ بعد قدم‌به‌قدم endpointها اصلاح بشن."
+    }
   ],
   "reflect": "API فعلی‌تون برای چیزی که پیدا نمی‌شه چه کدی برمی‌گردونه؟"
 }

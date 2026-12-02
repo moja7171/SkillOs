@@ -10,16 +10,39 @@
     "video": "سیستم منابع انسانی با کلی متد که مستقیم SQL می‌فرستادن؛ یه غلط تایپی توی اسم ستون یعنی گشتن کل کد و تست دوباره‌ی همه‌چیز.",
     "analogy": "انباردار: همه از انباردار جنس می‌خوان؛ اگه انبار جابه‌جا بشه یا قفسه‌ها عوض بشن، فقط انباردار باید یاد بگیره."
   },
+  "diagram": "<svg viewBox=\"0 0 420 150\" role=\"img\" aria-label=\"لایه‌ی منطق فقط IEmployeesRepository رو می‌بینه؛ پیاده‌سازی SQL Server یا MongoDB پشتش عوض می‌شه\"><rect class=\"box\" x=\"150\" y=\"6\" width=\"120\" height=\"28\" rx=\"6\"/><text x=\"210\" y=\"25\" text-anchor=\"middle\">BL / SI</text><g class=\"line\"><line x1=\"210\" y1=\"34\" x2=\"210\" y2=\"48\"/></g><rect class=\"accent\" x=\"120\" y=\"48\" width=\"180\" height=\"30\" rx=\"6\"/><text class=\"strong\" x=\"210\" y=\"68\" text-anchor=\"middle\">IEmployeesRepository</text><g class=\"line\"><line x1=\"210\" y1=\"78\" x2=\"95\" y2=\"96\"/><line x1=\"210\" y1=\"78\" x2=\"325\" y2=\"96\"/></g><rect class=\"box\" x=\"30\" y=\"96\" width=\"130\" height=\"26\" rx=\"6\"/><text x=\"95\" y=\"114\" text-anchor=\"middle\">SqlServerRepo</text><rect class=\"box new\" x=\"260\" y=\"96\" width=\"130\" height=\"26\" rx=\"6\"/><text class=\"new\" x=\"325\" y=\"114\" text-anchor=\"middle\">MongoRepo</text><g class=\"line\"><line x1=\"95\" y1=\"122\" x2=\"95\" y2=\"134\"/><line x1=\"325\" y1=\"122\" x2=\"325\" y2=\"134\"/></g><text class=\"muted\" x=\"95\" y=\"146\" text-anchor=\"middle\">SQL Server</text><text class=\"muted\" x=\"325\" y=\"146\" text-anchor=\"middle\">MongoDB</text></svg>",
   "mistake": "پخش کردن کوئری SQL مستقیم توی کنترلرها و سرویس‌ها.",
   "connects_to": [
-    { "lesson": "layers", "why": "repository همون ایده‌ی DAL ـه، از نگاه برنامه‌نویس." },
-    { "lesson": "the-factory-pattern", "why": "پیاده‌سازی repository از factory گرفته می‌شه." }
+    {
+      "lesson": "layers",
+      "why": "repository همون ایده‌ی DAL ـه، از نگاه برنامه‌نویس."
+    },
+    {
+      "lesson": "the-factory-pattern",
+      "why": "پیاده‌سازی repository از factory گرفته می‌شه."
+    }
   ],
   "checks": [
-    { "level": "recall", "q": "الگوی Repository چه چیزی رو از بقیه‌ی کد پنهان می‌کنه؟", "a": "نوع دیتابیس، زبان کوئری، اتصال و مدیریت تراکنش." },
-    { "level": "why", "q": "فرق الگوی Repository با لایه‌ی DAL چیه؟", "a": "از یه اصل میان (انعطاف و نگهداری‌پذیری)؛ فرق اصلی مخاطبه: لایه‌ها بیشتر ابزار معمارن، repository یه الگوی طراحی برای برنامه‌نویس‌ها." },
-    { "level": "apply", "q": "نیاز جدید: «سفارش‌های یه مشتری توی بازه‌ی تاریخ». با repository کجا اضافه‌اش می‌کنی؟", "a": "یه متد مثل `GetOrdersByCustomer(customerId, from, to)` به اینترفیس repository و پیاده‌سازیش؛ کنترلر فقط همون متد رو صدا می‌زنه." },
-    { "level": "scenario", "q": "تیم می‌خواد برای کاهش هزینه از SQL Server به PostgreSQL بره و همه می‌ترسن. به‌عنوان tech lead وضعیت کد رو چطور ارزیابی می‌کنی؟", "a": "می‌بینی دسترسی به داده پشت repository‌ها جمع شده یا پخشه؛ اگه جمعه، کار یعنی نوشتن پیاده‌سازی‌های جدید repository و تست؛ اگه پخشه، اول repository‌ها ساخته می‌شن، بعد مهاجرت." }
+    {
+      "level": "recall",
+      "q": "الگوی Repository چه چیزی رو از بقیه‌ی کد پنهان می‌کنه؟",
+      "a": "نوع دیتابیس، زبان کوئری، اتصال و مدیریت تراکنش."
+    },
+    {
+      "level": "why",
+      "q": "فرق الگوی Repository با لایه‌ی DAL چیه؟",
+      "a": "از یه اصل میان (انعطاف و نگهداری‌پذیری)؛ فرق اصلی مخاطبه: لایه‌ها بیشتر ابزار معمارن، repository یه الگوی طراحی برای برنامه‌نویس‌ها."
+    },
+    {
+      "level": "apply",
+      "q": "نیاز جدید: «سفارش‌های یه مشتری توی بازه‌ی تاریخ». با repository کجا اضافه‌اش می‌کنی؟",
+      "a": "یه متد مثل `GetOrdersByCustomer(customerId, from, to)` به اینترفیس repository و پیاده‌سازیش؛ کنترلر فقط همون متد رو صدا می‌زنه."
+    },
+    {
+      "level": "scenario",
+      "q": "تیم می‌خواد برای کاهش هزینه از SQL Server به PostgreSQL بره و همه می‌ترسن. به‌عنوان tech lead وضعیت کد رو چطور ارزیابی می‌کنی؟",
+      "a": "می‌بینی دسترسی به داده پشت repository‌ها جمع شده یا پخشه؛ اگه جمعه، کار یعنی نوشتن پیاده‌سازی‌های جدید repository و تست؛ اگه پخشه، اول repository‌ها ساخته می‌شن، بعد مهاجرت."
+    }
   ],
   "reflect": "اگه فردا اسم یه ستون مهم عوض بشه، چند تا فایل توی پروژه‌تون باید تغییر کنه؟"
 }

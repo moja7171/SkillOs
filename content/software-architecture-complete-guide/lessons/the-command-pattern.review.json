@@ -10,16 +10,39 @@
     "video": "مکانیزم Undo توی Word: به‌جای اینکه برای صدها کار کد جدا داشته باشه، یه صف از commandها نگه می‌داره و `Execute` آخری رو صدا می‌زنه.",
     "analogy": "سفارش‌های چسبیده روی پنجره‌ی آشپزخونه: هر برگه همه‌چیز رو داره؛ آشپز فقط برگه‌ی بعدی رو برمی‌داره."
   },
+  "diagram": "<svg viewBox=\"0 0 420 130\" role=\"img\" aria-label=\"مکانیزم Undo به‌عنوان invoker فقط Execute صف commandها رو صدا می‌زنه و هر command روی سند (receiver) کار می‌کنه\"><rect class=\"accent\" x=\"290\" y=\"40\" width=\"110\" height=\"34\" rx=\"6\"/><text class=\"strong\" x=\"345\" y=\"62\" text-anchor=\"middle\">Undo (invoker)</text><g class=\"line\"><line x1=\"290\" y1=\"57\" x2=\"250\" y2=\"57\"/></g><rect class=\"box\" x=\"170\" y=\"20\" width=\"80\" height=\"22\" rx=\"6\"/><text x=\"210\" y=\"36\" text-anchor=\"middle\">Delete</text><rect class=\"box\" x=\"170\" y=\"46\" width=\"80\" height=\"22\" rx=\"6\"/><text x=\"210\" y=\"62\" text-anchor=\"middle\">Font</text><rect class=\"box\" x=\"170\" y=\"72\" width=\"80\" height=\"22\" rx=\"6\"/><text x=\"210\" y=\"88\" text-anchor=\"middle\">Paste</text><text class=\"muted\" x=\"210\" y=\"112\" text-anchor=\"middle\">صف ICommand</text><g class=\"line\"><line x1=\"170\" y1=\"57\" x2=\"130\" y2=\"57\"/></g><rect class=\"box\" x=\"20\" y=\"40\" width=\"110\" height=\"34\" rx=\"6\"/><text x=\"75\" y=\"62\" text-anchor=\"middle\">سند (receiver)</text><text class=\"muted\" x=\"345\" y=\"100\" text-anchor=\"middle\">Execute()</text></svg>",
   "mistake": "نوشتن یه متد جدا توی مکانیزم Undo برای هر کار برنامه؛ کد دو برابر و غیرقابل‌نگهداری می‌شه.",
   "connects_to": [
-    { "lesson": "extensibility", "why": "command جدید اضافه می‌شه بدون تغییر invoker." },
-    { "lesson": "cqrs", "why": "توی CQRS هم «command» مفهوم مرکزیه (کارهایی که داده رو تغییر می‌دن)." }
+    {
+      "lesson": "extensibility",
+      "why": "command جدید اضافه می‌شه بدون تغییر invoker."
+    },
+    {
+      "lesson": "cqrs",
+      "why": "توی CQRS هم «command» مفهوم مرکزیه (کارهایی که داده رو تغییر می‌دن)."
+    }
   ],
   "checks": [
-    { "level": "recall", "q": "سه نقش الگوی Command کدوم‌ان؟", "a": "Command object (کار و داده‌اش)، receiver (چیزی که کار روش انجام می‌شه)، invoker (کسی که `Execute` رو صدا می‌زنه)." },
-    { "level": "why", "q": "چرا مکانیزم Undo بدون الگوی Command به هم می‌ریزه؟", "a": "چون باید برای همه‌ی کارهای برنامه کد جدا داشته باشه و با هر قابلیت جدید بزرگ‌تر بشه؛ با Command فقط یه صف از آبجکت‌ها با `Execute` داره." },
-    { "level": "apply", "q": "یه سیستم صف کارهای پس‌زمینه (ارسال ایمیل، ساخت گزارش، پاک‌سازی) می‌خوای. با Command چطور طراحیش می‌کنی؟", "a": "هر کار یه کلاس `ICommand` با داده‌ی لازمش؛ صف فقط commandها رو نگه می‌داره و worker به‌عنوان invoker `Execute` رو صدا می‌زنه." },
-    { "level": "scenario", "q": "مدیر محصول برای پنل ادمین «undo برای هر تغییر» و «تاریخچه‌ی کارها» می‌خواد و کد فعلی هر کار رو مستقیم اجرا می‌کنه. به‌عنوان tech lead چه طراحی‌ای پیشنهاد می‌دی؟", "a": "هر تغییر ادمین یه command object بشه که اطلاعات خودش رو داره؛ یه invoker که اجرا و ذخیره‌شون کنه، تا هم تاریخچه داشته باشید و هم برای undo بشه commandهای معکوس رو اجرا کرد." }
+    {
+      "level": "recall",
+      "q": "سه نقش الگوی Command کدوم‌ان؟",
+      "a": "Command object (کار و داده‌اش)، receiver (چیزی که کار روش انجام می‌شه)، invoker (کسی که `Execute` رو صدا می‌زنه)."
+    },
+    {
+      "level": "why",
+      "q": "چرا مکانیزم Undo بدون الگوی Command به هم می‌ریزه؟",
+      "a": "چون باید برای همه‌ی کارهای برنامه کد جدا داشته باشه و با هر قابلیت جدید بزرگ‌تر بشه؛ با Command فقط یه صف از آبجکت‌ها با `Execute` داره."
+    },
+    {
+      "level": "apply",
+      "q": "یه سیستم صف کارهای پس‌زمینه (ارسال ایمیل، ساخت گزارش، پاک‌سازی) می‌خوای. با Command چطور طراحیش می‌کنی؟",
+      "a": "هر کار یه کلاس `ICommand` با داده‌ی لازمش؛ صف فقط commandها رو نگه می‌داره و worker به‌عنوان invoker `Execute` رو صدا می‌زنه."
+    },
+    {
+      "level": "scenario",
+      "q": "مدیر محصول برای پنل ادمین «undo برای هر تغییر» و «تاریخچه‌ی کارها» می‌خواد و کد فعلی هر کار رو مستقیم اجرا می‌کنه. به‌عنوان tech lead چه طراحی‌ای پیشنهاد می‌دی؟",
+      "a": "هر تغییر ادمین یه command object بشه که اطلاعات خودش رو داره؛ یه invoker که اجرا و ذخیره‌شون کنه، تا هم تاریخچه داشته باشید و هم برای undo بشه commandهای معکوس رو اجرا کرد."
+    }
   ],
   "reflect": "کجای سیستمتون یه کد مرکزی هست که باید از همه‌ی کارهای مختلف خبر داشته باشه؟"
 }

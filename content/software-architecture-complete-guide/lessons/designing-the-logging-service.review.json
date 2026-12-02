@@ -10,6 +10,7 @@
     "video": "Polling هر چند ثانیه صف رو می‌خونه، BL آشغال رو رد می‌کنه، DAL ذخیره می‌کنه؛ DI داخلی ‎.NET Core اتصال‌ها رو سست نگه می‌داره.",
     "analogy": "صندوق‌دار بانک که هر چند دقیقه سری به صندوق شبانه می‌زنه و پاکت‌ها رو به خزانه می‌سپره."
   },
+  "diagram": "<svg viewBox=\"0 0 420 120\" role=\"img\" aria-label=\"صف به لایه‌ی polling، بعد BL و DAL و در آخر دیتابیس SQL Server\"><text class=\"muted\" x=\"395\" y=\"64\" text-anchor=\"middle\">صف</text><g class=\"line\"><line x1=\"375\" y1=\"60\" x2=\"360\" y2=\"60\"/></g><rect class=\"box new\" x=\"280\" y=\"44\" width=\"80\" height=\"32\" rx=\"6\"/><text class=\"new\" x=\"320\" y=\"65\" text-anchor=\"middle\">polling</text><g class=\"line\"><line x1=\"280\" y1=\"60\" x2=\"262\" y2=\"60\"/></g><rect class=\"accent\" x=\"182\" y=\"44\" width=\"80\" height=\"32\" rx=\"6\"/><text class=\"strong\" x=\"222\" y=\"65\" text-anchor=\"middle\">BL</text><g class=\"line\"><line x1=\"182\" y1=\"60\" x2=\"164\" y2=\"60\"/></g><rect class=\"box\" x=\"84\" y=\"44\" width=\"80\" height=\"32\" rx=\"6\"/><text x=\"124\" y=\"65\" text-anchor=\"middle\">DAL</text><g class=\"line\"><line x1=\"84\" y1=\"60\" x2=\"66\" y2=\"60\"/></g><text class=\"muted\" x=\"40\" y=\"64\" text-anchor=\"middle\">دیتابیس</text><text class=\"muted\" x=\"210\" y=\"104\" text-anchor=\"middle\">سرویس همیشه روشن، با DI بین لایه‌ها</text></svg>",
   "mistake": "ساختن سرویس لاگ آخر کار، بعد از بقیه‌ی سرویس‌ها.",
   "connects_to": [
     {

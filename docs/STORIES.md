@@ -366,7 +366,7 @@ Owner-approved plan (2026-12-01): https://claude.ai/artifact/T7Rt7TzarsiNVKeBWcs
 - [x] 7. PWA (manifest, icons, `sw.js`, install button) — DECISIONS §78.1
 - [x] 8. Web Push (package, VAPID, subscriptions, toggle) — DECISIONS §78.2
 - [x] 9. Nightly reminder (`review:send-reminders`, profile settings, notification actions) — DECISIONS §78.3
-- [ ] 10. Cron/push health (`/_ops/health`, `WEBPUSH_PROXY`, README cron guide)
+- [x] 10. Cron/push health (`/_ops/health`, `WEBPUSH_PROXY`, README cron guide) — DECISIONS §78.4
 - [ ] 11. Wrap-up (docs, full suite, memory)
 
 ### [ ] S-60 Videos unreachable from phone/other devices — Cloudflare Tunnel blocked, pivoted to download host + SSH fallback (DECISIONS.md §53/§59, in progress)

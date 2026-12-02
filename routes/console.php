@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\OpsController;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -17,3 +19,11 @@ Schedule::call(fn () => Artisan::call('review:send-reminders'))
     ->name('review:send-reminders')
     ->everyMinute()
     ->withoutOverlapping();
+
+/*
+ * Proof that the host's cron really fires every minute, for a host without a terminal:
+ * /_ops/health?token=… shows how long ago this last ran (DECISIONS.md §78.4).
+ */
+Schedule::call(fn () => Cache::forever(OpsController::HEARTBEAT_KEY, now()->getTimestamp()))
+    ->name('scheduler:heartbeat')
+    ->everyMinute();

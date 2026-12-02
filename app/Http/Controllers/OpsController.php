@@ -3,14 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\User;
+use App\Notifications\HealthCheckPush;
 use App\Services\Ai\AiModelChain;
 use App\Services\Ai\GeminiClient;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use NotificationChannels\WebPush\PushSubscription;
+use NotificationChannels\WebPush\WebPushChannel;
 
 /**
  * Maintenance actions for hosts without shell access (shared hosting):
@@ -19,7 +24,10 @@ use Illuminate\Support\Str;
  */
 class OpsController extends Controller
 {
-    public const ACTIONS = ['status', 'migrate', 'import', 'optimize', 'clear', 'update', 'delete-course', 'deploy-log', 'ai-check', 'ai-chains'];
+    public const ACTIONS = ['status', 'migrate', 'import', 'optimize', 'clear', 'update', 'delete-course', 'deploy-log', 'ai-check', 'ai-chains', 'health'];
+
+    /** Cache key the scheduler writes every minute (routes/console.php); /_ops/health reads it. */
+    public const HEARTBEAT_KEY = 'scheduler:last-run';
 
     public function __invoke(Request $request, string $action): Response
     {
@@ -47,6 +55,7 @@ class OpsController extends Controller
                 'deploy-log' => $out = $this->deployLog(),
                 'ai-check' => $out = $this->aiCheck(),
                 'ai-chains' => $out = $this->aiChains(),
+                'health' => $out = $this->health($request->query('push')),
             };
         } catch (\Throwable $e) {
             $out[] = 'ERROR: '.$e->getMessage();
@@ -73,6 +82,73 @@ class OpsController extends Controller
             'writable: '.$this->writableStatusLine($connection),
             'courses on disk: '.implode(', ', $this->courseSlugs()),
         ];
+    }
+
+    /**
+     * Is the nightly reminder able to go out (DECISIONS.md §78.4)? The cron heartbeat, the VAPID
+     * keys, the push proxy, subscriptions, and — with ?push=<email> (or ?push=admins) — a real
+     * test alert to that user's phones, with each push service's answer.
+     *
+     * @return list<string>
+     */
+    protected function health(?string $push): array
+    {
+        $beat = Cache::get(self::HEARTBEAT_KEY);
+        $age = $beat ? now()->getTimestamp() - (int) $beat : null;
+        $vapid = config('webpush.vapid');
+
+        $out = [
+            'time: '.now()->toDateTimeString().' ('.config('app.timezone').')',
+            'cron: '.match (true) {
+                $age === null => 'NEVER RAN — create the cPanel cron job (README «Cron»)',
+                $age > 150 => "STALE — last run {$age}s ago (expected every 60s)",
+                default => "ok — last run {$age}s ago",
+            },
+            'vapid subject: '.($vapid['subject'] ?: 'MISSING'),
+            'vapid public key: '.$this->keyStatus($vapid['public_key'] ?? null, 87),
+            'vapid private key: '.$this->keyStatus($vapid['private_key'] ?? null, 43),
+            'push proxy: '.(config('webpush.client_options.proxy') ?: '(direct — WEBPUSH_PROXY not set)'),
+            'push subscriptions: '.PushSubscription::count().' on '.PushSubscription::distinct()->count('subscribable_id').' user(s)',
+            'reminder on (with a phone): '.User::where('review_reminder_enabled', true)->whereHas('pushSubscriptions')->count(),
+            'last reminder sent on: '.(User::max('last_review_reminder_on') ?? '(never)'),
+        ];
+
+        if ($push === null || $push === '') {
+            $out[] = 'test push: add &push=<email> (or &push=admins) to send one';
+
+            return $out;
+        }
+
+        $users = $push === 'admins' ? User::where('is_admin', true)->get() : User::where('email', $push)->get();
+        if ($users->isEmpty()) {
+            $out[] = "test push: no user for \"{$push}\"";
+
+            return $out;
+        }
+
+        foreach ($users as $user) {
+            $reports = app(WebPushChannel::class)->send($user, new HealthCheckPush);
+            if ($reports === []) {
+                $out[] = "test push to {$user->email}: no subscription — turn notifications on in Profile on the phone";
+            }
+            foreach ($reports as $report) {
+                $host = parse_url($report->getEndpoint(), PHP_URL_HOST);
+                $out[] = "test push to {$user->email} via {$host}: ".($report->isSuccess() ? 'accepted' : 'FAILED — '.Str::limit((string) $report->getReason(), 200).($report->isSubscriptionExpired() ? ' (subscription expired)' : ''));
+            }
+        }
+
+        return $out;
+    }
+
+    protected function keyStatus(?string $key, int $expectedLength): string
+    {
+        if (! $key) {
+            return 'MISSING';
+        }
+
+        return strlen($key) === $expectedLength && preg_match('/^[A-Za-z0-9_-]+$/', $key)
+            ? 'set ('.substr($key, 0, 6).'…)'
+            : 'INVALID (expected '.$expectedLength.' base64url characters, got '.strlen($key).')';
     }
 
     /** File-based (SQLite path/size) or server-based (connect + report host/db) status line. */

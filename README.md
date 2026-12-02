@@ -89,7 +89,7 @@ Then click **"Update from Remote"** (or **"Deploy HEAD Commit"**) in cPanel's Gi
 
 ### Manual zip upload (no git access to the host)
 
-The host only needs PHP 8.3+ with `pdo_mysql` (or `pdo_sqlite` if you're using SQLite instead), `mbstring`, `openssl`, `fileinfo` and a file manager. No Node, no Composer, no cron, no queue worker on the host: the release zip is built on your machine and every deploy step runs over HTTP via `/_ops/…`.
+The host only needs PHP 8.3+ with `pdo_mysql` (or `pdo_sqlite` if you're using SQLite instead), `mbstring`, `openssl`, `fileinfo` and a file manager. No Node, no Composer, no queue worker on the host (one cron job is needed only for the nightly review reminder, see «Cron» below): the release zip is built on your machine and every deploy step runs over HTTP via `/_ops/…`.
 
 1. **Build the bundle** (from a committed tree): `tools/build-release.sh` → `release/skillos-<date>-<sha>.zip` containing `skillos/` (the app with `vendor/`) and `public_html/` (the web root).
 2. **Upload + extract** the zip in the host's file manager into your home directory, so you get `~/skillos/` next to `~/public_html/`. If the host gives you only `public_html`, extract there instead: `public_html/skillos/` is denied by its `.htaccess` and the front controller finds it.
@@ -104,6 +104,36 @@ The host only needs PHP 8.3+ with `pdo_mysql` (or `pdo_sqlite` if you're using S
 6. Register the first account at `/register` (with the invite code if you set one).
 
 Every later update: `tools/build-release.sh`, upload + extract over the previous release (the zip never contains `.env`, `database/` or `storage/`, so nothing is lost), then hit `/_ops/update`. Content-only updates can skip the zip: upload the changed `content/<course>/` files into `skillos/content/` and hit `/_ops/update` (or just `/_ops/import` if you don't need the migrate/cache steps too).
+
+### Nightly review reminder: VAPID keys and cron (DECISIONS.md §78)
+
+The phone reminder needs two things on the host, once.
+
+**1. VAPID keys in `.env`.** On your machine: `php artisan webpush:vapid --show`, then put the printed values in the host's `.env`:
+
+```
+VAPID_SUBJECT=mailto:you@your-domain
+VAPID_PUBLIC_KEY=…
+VAPID_PRIVATE_KEY=…
+WEBPUSH_PROXY=            # optional: http(s)://host:port if the server cannot reach FCM/Apple/Mozilla directly
+```
+
+Never change these keys afterwards: every phone that turned notifications on would have to turn them on again. Clear the config cache after editing `.env` (`/_ops/optimize?token=T`, or the next deploy does it).
+
+**2. Cron.** The scheduler runs everything in-process (`Schedule::call`), because this host disables `proc_open`; it only needs one cron entry that calls Laravel every minute. In cPanel: **Advanced → Cron Jobs → Add New Cron Job**
+
+- Common Settings: **Once Per Minute (`* * * * *`)**
+- Command (git-based layout, app in `~/skillos.your-domain.tld`; adjust the PHP path to the version cPanel shows in *MultiPHP Manager*, e.g. `/opt/cpanel/ea-php84/root/usr/bin/php`):
+
+  ```
+  /opt/cpanel/ea-php84/root/usr/bin/php /home/USER/skillos.your-domain.tld/artisan schedule:run >> /dev/null 2>&1
+  ```
+
+  (Zip layout: `…/php /home/USER/skillos/artisan schedule:run >> /dev/null 2>&1`. If you don't know the PHP path, `/usr/local/bin/php` is cPanel's default CLI PHP — check `/_ops/status` shows the same PHP version the site uses.)
+
+**Check it:** `https://your-domain/_ops/health?token=T` shows when the scheduler last ran (`cron: ok — last run 20s ago`; `NEVER RAN` / `STALE` means the cron job is missing or failing), whether the VAPID keys are set and valid, the push proxy, how many phones are subscribed and when the last reminder went out. Add `&push=you@your-domain` (or `&push=admins`) to send a test alert to that account's phones and see each push service's answer (`accepted`, or the reason it failed — a timeout usually means the host can't reach the push service: set `WEBPUSH_PROXY`).
+
+**On the phone (Android, Chrome):** open the site, **⋮ → Add to Home screen** (or the «نصب» banner), open the installed app, Profile → «یادآوری مرور» → turn on «اعلان روی همین گوشی». If subscribing fails, try once with a VPN: some Iranian networks block the push service, and once subscribed it keeps working.
 
 ### Videos that stay on your own machine
 

@@ -97,6 +97,8 @@ Today's list is currently flat (every course's items interleaved, ordered by `Pl
 Owner dropped `course/Management course/` — 10 numbered sub-folders (559 lectures total, 36G), each a separate Udemy-style course by a different instructor, spanning requirements engineering, software architecture (×3), product management, agile/scrum, engineering management, tech/org leadership, and AI-era leadership. Discussed with the owner before touching anything: **10 separate `Course` rows**, not one giant course (per-course enrollment/pacing/streak/planner already assumes one coherent subject; these 10 are unrelated topics that should be startable independently — zero schema change either way). The umbrella name **«مسیر رهبری فنی»** is a *conceptual* grouping for how these are introduced, not a DB entity — no track/program layer exists and none was requested. Same full authoring depth (practices+rubrics, key_points, common_mistakes, scenario-threading) as C-01/C-02 for all 10, owner's explicit choice over a lighter format. A separate `course/scrum course/` folder held 2 more courses, originally set aside as out of scope for C-03 — now picked up as its own story, C-04 below.
 **Practice rewrite (2026-11-03, DECISIONS §69):** non-programming courses are MCQ-only and MCQs must be hard. `requirements-engineering` done (8 sections, 243 practices); `software-architecture-complete-guide` done 2026-11-14 (DECISIONS §76: practices kept only on 43 lessons, 66 hard MCQs); the other 8 courses get MCQ-only practices when their lessons are authored.
 
+**Review notes (2026-12-02, S-72, DECISIONS §77):** `software-architecture-complete-guide` has a `<lesson>.review.json` for all 113 lessons (36 with a diagram) and 19 comparison cards in `comparisons.json`; the other courses have none yet (their reviews fall back to key points).
+
 
 Planned course list, in build order (folder # → slug):
 1. `requirements-engineering` — Requirements Engineering (IREB/INCOSE), 86 lectures — **in progress, this is first**
@@ -355,7 +357,7 @@ One flat reviews-first queue, one «شروع امروز» button, remaining coun
 - Fixed 2026-11-11: 10 lessons of `software-architecture-complete-guide` (028, 035, 044, 052, 060, 070, 077, 085, 118, 126) referenced renamed video files that were still named `NNN-conclusion.mp4` / `NNN-summary.mp4` on disk and had no `subtitles` entry. The 50 local files (mp4 + en/fa vtt/srt) were renamed to match `course.json`, which now lists their subtitles, and they got glossaries. **The same rename is needed in the host's media folder (`dl.growwise.ir` / `public_html/media/…`)**, otherwise those 10 videos 404 there.
 - Committed + pushed (`b03f0a3`, `ce60b5e`; `deploy` branch refreshed) on 2026-11-12; waiting for «Update from Remote» in cPanel (deploy.php re-imports all courses; check `/_ops/deploy-log`). The 10 Memi Lavi media renames on `dl.growwise.ir` were already done (all 30 URLs 200). Still open: decision on whole-sentence translation in the live lookup (DECISIONS §75); optional — regenerate Memi Lavi videos 063+ (made with lite) with flash; tap-a-word check on the live site for case-studies.
 
-### [~] S-72 Review notebook + nightly push reminder (DECISIONS.md §77)
+### [x] S-72 Review notebook + nightly push reminder (DECISIONS.md §77, §78)
 Owner-approved plan (2026-12-01): https://claude.ai/artifact/T7Rt7TzarsiNVKeBWcsUeU
 - [x] 1. Auto-advance after a video (next video → unsolved practices → next lesson, 5 s cancellable countdown)
 - [x] 2. Review-note format (`<lesson>.review.json`, `comparisons.json`), validator, AUTHORING rules, sample note
@@ -367,7 +369,9 @@ Owner-approved plan (2026-12-01): https://claude.ai/artifact/T7Rt7TzarsiNVKeBWcs
 - [x] 8. Web Push (package, VAPID, subscriptions, toggle) — DECISIONS §78.2
 - [x] 9. Nightly reminder (`review:send-reminders`, profile settings, notification actions) — DECISIONS §78.3
 - [x] 10. Cron/push health (`/_ops/health`, `WEBPUSH_PROXY`, README cron guide) — DECISIONS §78.4
-- [ ] 11. Wrap-up (docs, full suite, memory)
+- [x] 11. Wrap-up (docs, full suite, memory)
+- Not in scope (owner, 2026-12-02): notes for the other courses (the plan's task 12).
+- Owner's steps on the host: cPanel cron (`* * * * *` … `artisan schedule:run`), VAPID keys in `.env`, Add to Home screen + notifications on the phone; check with `/_ops/health?token=T&push=<email>`.
 
 ### [ ] S-60 Videos unreachable from phone/other devices — Cloudflare Tunnel blocked, pivoted to download host + SSH fallback (DECISIONS.md §53/§59, in progress)
 `MEDIA_BASE_URL=http://localhost:8765` only ever worked on the owner's own daily machine. `growwise.ir`'s full DNS was migrated to Cloudflare and a named tunnel built, but `cloudflared` can't reach Cloudflare's edge at all — port 7844 is blocked at the network/carrier level (confirmed on wifi and mobile data alike; `ngrok` hit the same wall). A VPN-proxied workaround was proven to work but the owner declined it as a standing dependency. **App side done:** video/caption `<source>`/`<track>` *and* attachment download links now try an optional download host first (`MEDIA_DOWNLOAD_BASE_URL`) with the local machine as an automatic browser-side fallback — see DECISIONS.md §59. **Infra side, in progress:** owner bought a Parspack download-hosting plan (100GB, `dl.growwise.ir` → Cloudflare-proxied for free SSL) and is uploading all ~72GB of course videos there via `lftp`; once done, `MEDIA_DOWNLOAD_BASE_URL` gets set in production and this closes out. SSH-from-Parspack + reverse-tunnel is still the noted fallback if the download host doesn't pan out. **See DECISIONS.md §53/§59 for exact status.**

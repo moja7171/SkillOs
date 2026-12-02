@@ -4,7 +4,7 @@ This is the operating manual for any model or person who writes, extends or revi
 
 ## 0. The one-paragraph version
 
-The owner drops course materials into `course/<slug>/` (videos, `.srt`/`.vtt` subtitles, slides, notebooks, example code — git-ignored). You turn each lesson into two files under `content/<slug>/lessons/` — `<lesson>.md` (a Persian rewrite of what the video teaches, **written from the English subtitles**, code in English) and `<lesson>.practices.json` (2–3 practices with English rubrics) — plus `key_points` / `common_mistakes` in `content/<slug>/course.json`. Then: `python3 tools/authoring/validate.py <slug>` → `php artisan content:import <slug>` → `php artisan test --compact tests/Feature/CourseImporterTest.php` → update `docs/STORIES.md` → one commit per section. On the host, `/_ops/import` re-imports (README).
+The owner drops course materials into `course/<slug>/` (videos, `.srt`/`.vtt` subtitles, slides, notebooks, example code — git-ignored). You turn each lesson into two files under `content/<slug>/lessons/` — `<lesson>.md` (a Persian rewrite of what the video teaches, **written from the English subtitles**, code in English) and `<lesson>.practices.json` (2–3 practices with English rubrics) — plus `key_points` / `common_mistakes` in `content/<slug>/course.json`. A course can also carry the review notebook: a short `<lesson>.review.json` per lesson and a `comparisons.json` (§10). Then: `python3 tools/authoring/validate.py <slug>` → `php artisan content:import <slug>` → `php artisan test --compact tests/Feature/CourseImporterTest.php` → update `docs/STORIES.md` → one commit per section. On the host, `/_ops/import` re-imports (README).
 
 ## 1. Ground rules (the owner's standing instructions)
 
@@ -228,7 +228,9 @@ Bulk generation tips (DECISIONS.md §75): the relay often answers 503 — rerun;
 
 ## 10. Review notes — the notebook (DECISIONS.md §77)
 
-Every finished lesson has a short note in the learner's notebook (`/notebook`), and the daily review asks one of the note's questions instead of calling Gemini. The note is written **once, offline, by us**, from the English subtitles (the source, §1.1) and the Persian lesson text. Sample: `content/software-architecture-complete-guide/lessons/scalability.review.json` (the owner-approved one).
+Every finished lesson has a short note in the learner's notebook (`/notebook`), and the daily review asks one of the note's questions instead of calling Gemini. The note is written **once, offline, by us**, from the English subtitles (the source, §1.1) and the Persian lesson text. Sample: `content/software-architecture-complete-guide/lessons/scalability.review.json` (the owner-approved one); the whole course has notes (113, 36 diagrams, 19 comparisons) — read a few of the same kind before writing new ones.
+
+The Persian lesson text was itself written from the English subtitles, so it is a fine working source for a note (owner, 2026-12-02); open the English transcript when the text is thin or a detail is unclear.
 
 ### 10.1 `lessons/<slug>.review.json`
 

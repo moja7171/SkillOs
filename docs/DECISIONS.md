@@ -337,6 +337,8 @@ Also recorded: the Breeze tests for removed features (email verification, passwo
 
 ## 18. Reviews grow their own practice pool via AI once the authored ones are exhausted (2026-09-14)
 
+> **Superseded (2026-12-02, §77):** reviews no longer generate questions; `ReviewPracticeGenerator` is deleted.
+
 **Decision.** A review is still "the least-recently-attempted practice of the lesson" (`Planner::pickPractice`), unchanged. What's new: before picking, `Planner::pickReviewPractice()` checks whether the learner has already attempted *every* practice in the lesson's pool at least once; if so, `ReviewPracticeGenerator` asks Gemini for one new practice (never `mcq`, to avoid the option-consistency failure in §5), validates it the same way `CourseImporter` validates authored ones, and adds it to the lesson permanently as `activities.generated = true`. The normal rotation then picks it — freshest first, since it has no attempts yet. Nothing else about spaced repetition changed: intervals, the 3-reviews/day cap and the mastery deltas (§3) are untouched, and there is still no pre-review recap screen — a review opens straight on the question. `content:import --prune` skips `generated` rows so re-importing a course never deletes them. A generation failure (no `GEMINI_API_KEY`, network, bad output) is caught and reported, and the learner silently gets the normal authored rotation instead — never blocked.
 
 **Why.** Most lessons ship with only 2-3 authored practices; a learner reviewing the same lesson for months eventually just re-sees the same question, memorizing the answer rather than the skill. Generating a fresh one only when the pool is actually exhausted (rather than every review) keeps the Gemini cost/latency rare instead of paid on every review, while the pool still grows over time so variety compounds. Content stays authored everywhere else (§6, §12) — this is a narrow, explicit exception scoped to the review path only.
@@ -995,6 +997,8 @@ Owner still needs to: (1) actually run the upload for all courses (started, in p
 
 ## 66. Reviews only ever show a practice the learner has never answered (owner request, 2026-10-03)
 
+> **Partly superseded (2026-12-02, §77):** still true for MCQs used in a review; the generation fallback is gone, and review-note questions repeat by design, days apart.
+
 **Decision.** `Planner::pickReviewPractice()` now returns the lowest-id practice of the lesson with **no finished attempt** by this learner (any result counts as «done» — correct, hinted, partial or incorrect; an open `started` attempt or an `abandoned` one does not). When the whole pool has been attempted it still asks `ReviewPracticeGenerator` for a fresh one (§18) and picks that. If generation fails, the lesson gets **no review item that day** instead of falling back to the least-recently-attempted practice (the old §18 fallback, now removed).
 
 **Why.** Owner: a review should never re-show a practice the learner has already done — repeating one tests memory of the answer, not the skill.
@@ -1064,6 +1068,8 @@ Owner still needs to: (1) actually run the upload for all courses (started, in p
 **Why.** The owner asked for one page per lesson, no cross-lesson suggestions after a practice, a simpler Home, and reviews that are only fresh 4-option questions with a short recap. A review that measures recall should not sit beside the lesson text or repeat a question.
 
 **Supersedes.** §2 (planner) and §19 (video days), §68 (Home as today's plan), §18 (no recap, no MCQ in reviews; generation is still a narrow exception), and the review-selection part of §66 (never an answered question — kept, now enforced in `ReviewQueue::questionFor`). §11's «dark-first» becomes light-first.
+
+> **Superseded in part (2026-12-02):** the review part of this section (recap screen, generated questions, «این سوال مشکل داره», consequence (1)) is replaced by §77 — the daily review no longer calls Gemini. The rest (one lesson page, no plan, Home as the course list, light theme) stands.
 
 **Consequences / follow-ups.** (1) A due review whose lesson has no unanswered authored MCQ calls Gemini when «شروع مرور» is pressed; on failure that lesson is skipped and stays due, and the Home count can include lessons that fail. (2) Generated questions are shared between learners; a report retires them for everyone. (3) `public/build` must be rebuilt after the Tailwind changes (done in the same change). (4) Dropping `plan_items` and the unused enrollment columns is left for a migration.
 
@@ -1204,3 +1210,8 @@ Ported from English OS, which runs the same setup on the same cPanel host.
 - `/_ops/health?token=…` (same token guard as every `/_ops` action) prints: the time and timezone; **cron** — `ok`, `STALE` (> 150 s) or `NEVER RAN`, from a heartbeat the scheduler writes every minute (`Schedule::call` → `Cache::forever('scheduler:last-run')`, English OS's pattern; the cache store is the database in production); the **VAPID** subject and keys (missing / invalid length / set, never printed in full); **`WEBPUSH_PROXY`** (or «direct»); subscription counts; users with the reminder on and a phone; the last day a reminder went out. `&push=<email>` (or `&push=admins`) sends `HealthCheckPush` to that user's phones and prints each push service's answer (accepted, or the reason and whether the subscription expired).
 - `WEBPUSH_PROXY` is read by `config/webpush.php` (`client_options.proxy`, 10 s timeout, 5 s connect), so a host that cannot reach FCM can send through a proxy without code changes.
 - README «Nightly review reminder: VAPID keys and cron» is the owner's checklist: generate keys once, the cPanel cron line (`* * * * *` … `artisan schedule:run`), the health check, and the phone steps (Add to Home screen, turn notifications on, a VPN once if subscribing fails).
+
+### 78.5 Status (2026-12-02)
+
+S-72 tasks 1–11 are done; the notes for the other courses (the plan's task 12) are not started, on the owner's instruction. Left to the owner on the host: the cPanel cron job, the VAPID keys in `.env`, and on the phone Add to Home screen + turning notifications on (README «Nightly review reminder»). Then `/_ops/health?token=…&push=<email>` confirms the whole chain.
+

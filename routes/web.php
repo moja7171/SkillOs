@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\NotebookController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SessionController;
@@ -51,6 +52,9 @@ Route::middleware('auth')->group(function () {
     Route::post('session/{attempt}/submit', [SessionController::class, 'submit'])->name('session.submit');
     Route::post('session/{attempt}/give-up', [SessionController::class, 'giveUp'])->name('session.give-up');
     Route::delete('session/{attempt}', [SessionController::class, 'cancel'])->name('session.cancel');
+
+    Route::post('push-subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('push-subscriptions.store');
+    Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:20,1')->name('push-subscriptions.destroy');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

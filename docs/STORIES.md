@@ -364,7 +364,7 @@ Owner-approved plan (2026-12-01): https://claude.ai/artifact/T7Rt7TzarsiNVKeBWcs
 - [x] 5. New daily review (no Gemini, staged questions, three buttons + undo)
 - [x] 6. Notes for `software-architecture-complete-guide` (17 sections) — 113 of 113 notes, 36 diagrams, 19 comparisons
 - [x] 7. PWA (manifest, icons, `sw.js`, install button) — DECISIONS §78.1
-- [ ] 8. Web Push (package, VAPID, subscriptions, toggle)
+- [x] 8. Web Push (package, VAPID, subscriptions, toggle) — DECISIONS §78.2
 - [ ] 9. Nightly reminder (`review:send-reminders`, profile settings, notification actions)
 - [ ] 10. Cron/push health (`/_ops/health`, `WEBPUSH_PROXY`, README cron guide)
 - [ ] 11. Wrap-up (docs, full suite, memory)

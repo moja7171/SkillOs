@@ -2,8 +2,10 @@ import Alpine from 'alpinejs';
 import 'plyr/dist/plyr.css';
 import { mountPlayers, playVideoAt, setActiveVideo } from './player';
 import { mountDownloadFallbacks } from './download-fallback';
+import { pushAlerts } from './push';
 
 window.Alpine = Alpine;
+Alpine.data('pushAlerts', pushAlerts);
 
 window.setActiveVideo = setActiveVideo;
 window.playVideoAt = playVideoAt;

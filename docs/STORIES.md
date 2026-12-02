@@ -359,7 +359,7 @@ One flat reviews-first queue, one «شروع امروز» button, remaining coun
 Owner-approved plan (2026-12-01): https://claude.ai/artifact/T7Rt7TzarsiNVKeBWcsUeU
 - [x] 1. Auto-advance after a video (next video → unsolved practices → next lesson, 5 s cancellable countdown)
 - [x] 2. Review-note format (`<lesson>.review.json`, `comparisons.json`), validator, AUTHORING rules, sample note
-- [ ] 3. Import + schema (`lessons.review_note`, comparisons table, `mastery_records.review_stage`)
+- [x] 3. Import + schema (`lessons.review_note`, comparisons table, `mastery_records.review_stage`)
 - [ ] 4. Notebook page (`/notebook`)
 - [ ] 5. New daily review (no Gemini, staged questions, three buttons + undo)
 - [ ] 6. Notes for `software-architecture-complete-guide` (17 sections)

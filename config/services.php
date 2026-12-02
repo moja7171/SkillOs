@@ -45,7 +45,7 @@ return [
         // GeminiClient::generateJson() and AiModelChain). Comma separated; an
         // entry may carry a thinking level after a colon
         // ("gemini-3.5-flash:minimal"). "judge" = grading a learner's answer
-        // (Evaluator); "generate" = review practices (ReviewPracticeGenerator).
+        // (Evaluator); "generate" = bulk content work (subtitles:glossary, live subtitle lookups).
         // Quota is counted per model, so keep the first entries of the two
         // lists different: generation traffic must not drain the grader's
         // allowance. Empty = the legacy model + fallback_model pair above.

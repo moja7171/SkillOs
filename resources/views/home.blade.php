@@ -42,7 +42,7 @@
 
             <aside class="flex-[1_1_320px] max-w-[380px] w-full max-lg:max-w-none max-lg:order-first flex flex-col gap-4">
 
-                {{-- Reviews are their own queue, not part of the lessons (DECISIONS.md §70). --}}
+                {{-- Reviews are their own queue (DECISIONS.md §70, §77): one card per lesson, question first. --}}
                 <section aria-label="مرور امروز" class="card rounded-[22px] p-6 flex flex-col gap-[18px] shadow-sm">
                     @if ($dueCount > 0)
                         <div class="flex items-center gap-2 text-[14px] font-semibold text-muted">
@@ -50,8 +50,9 @@
                         </div>
                         <div class="flex items-baseline gap-2.5">
                             <span class="text-[72px] font-extrabold leading-none text-accent-text">{{ fa_num($dueCount) }}</span>
-                            <span class="text-[16px] font-semibold">مرور سررسیده</span>
+                            <span class="text-[16px] font-semibold">درس منتظر مرورن</span>
                         </div>
+                        <div class="text-[13px] text-muted -mt-2">حدود {{ fa_num($dueMinutes) }} دقیقه · هر درس یه سؤال، اول از ذهنت</div>
                         <div class="flex flex-col gap-2 text-[13.5px]">
                             @foreach ($dueByCourse as $row)
                                 <div class="flex items-center gap-2">
@@ -65,6 +66,7 @@
                             @csrf
                             <x-primary-button class="w-full h-12 text-[15px] rounded-xl">شروع مرور</x-primary-button>
                         </form>
+                        <a href="{{ route('notebook.index') }}" class="text-[13px] text-muted hover:text-ink self-center">یا یه نگاه به دفترچه</a>
                     @else
                         <span class="w-12 h-12 rounded-[14px] grid place-items-center bg-ok text-white"><x-icon name="check" class="w-6 h-6" /></span>
                         <div>

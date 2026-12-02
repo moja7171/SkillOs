@@ -150,7 +150,7 @@ Contract unchanged: `MasteryService::applyAttempt(Attempt)` is the only writer; 
 
 ## 6. Reviews
 
-`ReviewQueue` — DECISIONS.md §70: due lessons (active enrollments, oldest first, 10 a day), one unanswered 4-option question each (authored, else generated), recap from `key_points`/`common_mistakes`. There is no daily plan.
+`ReviewQueue` — DECISIONS.md §77 (replaces §70's review part): due lessons (active enrollments, oldest first, 10 a day, interleaved by section), one card each and no AI call: an unanswered authored MCQ, else now and then a comparison card, else the review note's question for the lesson's stage (recall/why/apply/scenario), else its key points. Self-rated cards: «یادم نبود» → stage 1, «با زحمت» → same, «راحت» → next; stage intervals 1/3/7/21 days (`mastery_records.review_stage`). The notebook (`/notebook`) lists the notes of finished lessons. There is no daily plan.
 
 ## 7. Lifecycle
 

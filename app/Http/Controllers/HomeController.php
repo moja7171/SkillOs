@@ -56,6 +56,7 @@ class HomeController extends Controller
             'mine' => $mine,
             'others' => $others,
             'dueCount' => $due->count(),
+            'dueMinutes' => ReviewQueue::estimatedMinutes($due->count()),
             'dueByCourse' => $due->groupBy(fn ($record) => $record->lesson->course_id)
                 ->map(fn ($group) => ['course' => $group->first()->lesson->course, 'count' => $group->count()])
                 ->values(),

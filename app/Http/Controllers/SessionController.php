@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Activity;
 use App\Models\Attempt;
 use App\Services\Evaluation\AttemptSession;
-use App\Services\Mastery\MasteryService;
-use App\Services\Review\ReviewQueue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,7 +12,7 @@ use RuntimeException;
 
 class SessionController extends Controller
 {
-    public function __construct(protected AttemptSession $session, protected ReviewQueue $reviews, protected MasteryService $mastery) {}
+    public function __construct(protected AttemptSession $session) {}
 
     public function start(Request $request, Activity $activity): RedirectResponse
     {
@@ -67,6 +65,11 @@ class SessionController extends Controller
     {
         $this->authorizeOwner($attempt);
 
+        // Reviews have their own page (DECISIONS.md §77).
+        if (($attempt->evidence['source'] ?? null) === 'review') {
+            return redirect()->route('reviews.show', $attempt);
+        }
+
         $attempt->load('activity.lesson.course', 'activity.lesson.videos');
         $lesson = $attempt->activity->lesson;
 
@@ -76,19 +79,10 @@ class SessionController extends Controller
         }
 
         $open = $this->session->isOpen($attempt);
-        $isReview = ($attempt->evidence['source'] ?? null) === 'review';
 
-        // What comes after: a review leads to the next review, a practice to the next
-        // unsolved practice of the same lesson — never to another lesson.
-        $next = null;
-        $reviewsLeft = 0;
-        if (! $open) {
-            if ($isReview) {
-                $reviewsLeft = $this->reviews->due($request->user())->count();
-            } else {
-                $next = $this->nextPractice($attempt);
-            }
-        }
+        // What comes after a practice: the next unsolved practice of the same lesson — never
+        // another lesson.
+        $next = $open ? null : $this->nextPractice($attempt);
 
         // Every other attempt at this same activity, finished or still open, newest first —
         // so a learner re-opening a practice they've already tried sees they've been here
@@ -104,9 +98,7 @@ class SessionController extends Controller
             'activity' => $attempt->activity,
             'lesson' => $lesson,
             'open' => $open,
-            'isReview' => $isReview,
             'next' => $next,
-            'reviewsLeft' => $reviewsLeft,
             'history' => $history,
         ]);
     }
@@ -157,24 +149,6 @@ class SessionController extends Controller
         $attempt->delete();
 
         return redirect($destination);
-    }
-
-    /**
-     * «این سوال مشکل داره» on an AI-written review question (DECISIONS.md §70): the
-     * learner's attempt and its effect on mastery are taken back, the question is retired
-     * for everyone, and the lesson is due again so its next review writes a new one.
-     */
-    public function report(Attempt $attempt): RedirectResponse
-    {
-        $this->authorizeOwner($attempt);
-        $activity = $attempt->activity;
-        abort_unless($activity->generated && ! $this->session->isOpen($attempt), 422);
-
-        $this->mastery->revertAttempt($attempt);
-        $attempt->delete();
-        $activity->update(['payload' => $activity->payload + ['retired' => true]]);
-
-        return redirect()->route('home')->with('status', 'سوال کنار گذاشته شد. مرور بعدی این درس یه سوال تازه می‌گیره.');
     }
 
     /**

@@ -1153,3 +1153,22 @@ Settled while implementing:
 - **Look**: the approved design — ruled lines, red margin on the start side, ink blue, `==highlight==` as a yellow marker — as `.nb*` classes with light and dark values. «دفترچه» sits next to «خانه» in the main menu (and the mobile menu).
 
 **Test environment fix (same change).** `DeployTest`'s `/_ops/update` case really ran `config:cache` / `route:cache` and left them in `bootstrap/cache`; every later `php artisan` and test run then read a stale testing config (DB `:memory:`, an old APP_KEY, `APP_LOCALE=fa`) and a stale route table. The test now clears the caches after itself, `phpunit.xml` carries its own test `APP_KEY`, and `config/app.php` defaults the locale to `fa` (the app is Persian-only; production already sets it).
+
+### 77.5 The daily review without Gemini (replaces the review part of §70)
+
+**Fix.** «شروع مرور» never calls an AI model any more: `ReviewQueue` has no generator dependency, `ReviewPracticeGenerator`, the «این سوال مشکل داره» report route and `MasteryService::revertAttempt` are deleted. Every card is built from authored content in one or two queries, so no lesson can error or wait. AI-made questions from before stay in the database (excluded from practices, never asked again).
+
+**Queue.** Due lessons of active enrollments, oldest first, at most 10 a day (finished review cards of today count); those ten are interleaved round-robin by (course, section), and `start()` also skips the section reviewed last when another one is due. The open card is always resumed first.
+
+**Which card a lesson gets** (`ReviewQueue::openCard`):
+1. an authored 4-option practice of the lesson the learner never finished — graded by rule; right = easy (stage +1), wrong = forgot (stage 1, the full note opens);
+2. from stage 2, a comparison card including the lesson once every lesson of the pair is done — at most one comparison a day and the same one at most every 14 days («گاهی»);
+3. the note's check of the stage's level (1 recall, 2 why, 3 apply, 4 scenario); when the same level was asked last time (e.g. after «با زحمت»), the next check of that level if the note has one;
+4. a lesson without a note: «X درباره‌ی چی بود؟» and, as the answer, its `key_points` / `common_mistakes`.
+Cards 2–4 are attempts on the lesson's learn activity with `evidence.source = review` and `kind`, `stage`, `check` / `comparison_id`.
+
+**Page** (`reviews/{attempt}`; old `session/{attempt}` links of reviews redirect there): progress «N از M» and a bar; the question alone on ruled paper with «اول تو ذهنت جواب بده» and «جوابو نشون بده»; then the answer, the hook, «یادداشت کامل ←» (inline, the same `<x-review-note>` as the notebook), from stage 3 an optional «کار خودت» question, and three buttons labelled with their next interval — «یادم نبود» (stage 1, tomorrow), «با زحمت» (same stage), «راحت» (next stage). After a rating: what happens next, «برگرد» for 8 seconds (server accepts it for 120 s; `AttemptSession::undoRating` restores the record snapshot and reopens the card on its answer), and «مرور بعدی» which goes on by itself after 6 seconds unless the learner pressed «یادم نبود» (the note is open to read), opened the note, or chose «بسه برای امروز». `GET reviews/go` starts a review from a plain link (the notification).
+
+**Home.** The review card says «N درس منتظر مرورن» with «حدود M دقیقه» (1.5 minutes a card) and links the notebook.
+
+**Supersedes** in §70: «A review is a recap and one 4-option question» (no recap screen any more; the note is behind a link), generated questions and their report path, and consequence (1). §66's «never repeat an answered practice» still holds for MCQs; note checks do repeat by design, days apart, one level at a time.

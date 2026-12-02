@@ -1,0 +1,19 @@
+[
+  {
+    "key": "scale-up-vs-scale-out",
+    "title": "Scale up یا Scale out",
+    "a": "Scale up",
+    "b": "Scale out",
+    "rows": [
+      { "label": "چی اضافه می‌شه", "a": "CPU و RAM همون سرور", "b": "سرور جدید" },
+      { "label": "سقف", "a": "داره", "b": "عملاً نداره" },
+      { "label": "یه سرور بخوابه", "a": "کل اپ می‌خوابه", "b": "بقیه کار می‌کنن" },
+      { "label": "load balancer", "a": "نمی‌خواد", "b": "لازمه" }
+    ],
+    "when": {
+      "a": "یه راه‌حل موقت و سریع وقتی اپ هنوز stateless نیست.",
+      "b": "تقریباً همیشه؛ به شرطی که اپ stateless باشه و پشت load balancer بره."
+    },
+    "lessons": ["scalability", "stateless"]
+  }
+]

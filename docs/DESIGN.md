@@ -110,6 +110,8 @@ content/<course-slug>/
   course.json            title, description, outcome_statement, source_note, lessons[]
   lessons/<lesson-slug>.md             lesson text (markdown, Persian, English terms kept)
   lessons/<lesson-slug>.practices.json practices[] (§4.2 payload + key, title, estimated_minutes)
+  lessons/<lesson-slug>.review.json    optional review note (gist, hook, points, example, diagram, mistake, connects_to, checks, reflect) — AUTHORING §10
+  comparisons.json                     optional «X vs Y» cards (key, title, a, b, rows, when, lessons) — AUTHORING §10.3
 ```
 
 `course.json` lesson entry: `{slug, title, summary, estimated_minutes, key_points[], common_mistakes[], videos: [{title, url}], prerequisites: [slug] (default: previous lesson)}`.

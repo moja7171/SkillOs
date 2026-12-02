@@ -1125,3 +1125,14 @@ New order (`category_order`): 1) راهنمای کامل تبدیل‌شدن ب�
 ### 77.1 Auto-advance after a video
 
 When a video ends (`player.on('ended')` dispatches a bubbling `video-ended`): the lesson's next video is picked and played (`playVideoAt`); after the last video the lesson page shows a 5-second countdown with «لغو» / «همین الان» — to `#practices` when the lesson has unsolved practices, else to the next lesson; nothing when neither exists. Fullscreen is exited before scrolling. The countdown target is decided server-side (`data-auto-advance`); the session pane, which also renders `lesson-content`, has no listener and does nothing.
+
+### 77.2 The review note format
+
+One optional file per lesson, `lessons/<slug>.review.json` (AUTHORING §10): `gist` (one sentence), `hook` (2–3 words), exactly 3 `points`, `example` `{video, analogy}`, optional `diagram` (inline SVG), `mistake`, `connects_to` `[{lesson, why}]`, `checks` and `reflect`. Plus one optional `comparisons.json` per course: `{key, title, a, b, rows[{label,a,b}], when{a,b}, lessons[]}`.
+
+Settled while implementing:
+- **Checks start with exactly one question per level in stage order** (recall, why, apply, scenario); up to four extra checks may follow. «با زحمت» asks a *different* question of the same level only where an extra one exists; with the standard four it repeats the level's question days later. Authoring a second question for every level would add ~30% to the writing for a button pressed rarely; revisit if repeats show up in practice.
+- **Highlight is `==text==`** inside inline Markdown — the yellow marker of the approved design.
+- **Diagrams carry no colours.** They use classes (`box`, `accent`, `new`, `line`, `muted`, `strong`) that the notebook styles for both themes; the validator rejects scripts, event handlers, links, `<image>`/`<use>` and hex `fill`/`stroke`, and the importer re-checks before storing. The SVG is authored by us, never by learners or Gemini.
+- **Word budget** (gist + points + example + mistake ≈ 120 words) is a validator warning past 130, not an error. The owner's sample from the plan was 148 words; it was tightened to 128 when committed.
+- A comparison lists every related lesson; the card is eligible for a review only when all of them are done (one lesson is allowed when both concepts live in it).

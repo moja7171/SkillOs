@@ -32,6 +32,8 @@ content/<slug>/
   lessons/<lesson-slug>.md           lesson text (Markdown)
   lessons/<lesson-slug>.en.md        optional English text — same lesson, see §3.1a
   lessons/<lesson-slug>.practices.json
+  lessons/<lesson-slug>.review.json  review-notebook note (§10) — read in /notebook, asked in the daily review
+  comparisons.json                   «X یا Y» cards for concepts learners confuse (§10.3)
 
 tools/authoring/                     vtt2txt.py, srt2vtt.py, nbdump.py, validate.py (see §4)
 ```
@@ -208,6 +210,7 @@ Sanity check at the end of a section: every lesson `.md` > 800 bytes, every prac
 - [ ] `tools/authoring/validate.py <slug>` OK; `content:import` OK; importer test green
 - [ ] `docs/STORIES.md` progress line updated
 - [ ] one commit, message `C-xx: «section» section authored (N lessons, M practices)`
+- [ ] a review note per lesson (§10) when the course has notes
 
 ## 9. Interactive-subtitle glossary (DECISIONS.md §73)
 
@@ -222,4 +225,60 @@ php artisan content:import <slug>                                      # loads c
 File `content/<slug>/glossary/<video-file-stem>.json`: `{"version":1,"video":"…mp4","cues":{"<start ms>": {"t":"Persian translation of the line","w":[{"s":"load balancer","fa":"…","n":"optional one-line Persian explanation"}]}}}`. `s` must be the exact text from the cue (whole words, any case); `fa` ≤ 6 words, English technical terms stay English with a Persian gloss. Cue key = the cue's start time in ms in the English `.vtt` (the platform's `--- … ---` banner cue is skipped). Review a few videos by reading `t`/`w` against the transcript before bulk-generating a whole course; a hand-fixed entry survives re-runs only if all cues of its 14-cue chunk are present.
 
 Bulk generation tips (DECISIONS.md §75): the relay often answers 503 — rerun; the command stops at the first failed request and resumes per chunk, so wrap it in a loop that passes the *remaining* request budget as `--max-requests`. Model chain via env only: `GEMINI_GENERATE_MODELS='gemini-3.5-flash:minimal,gemini-3.5-flash-lite'` when flash's daily quota is free (resets ~11:30 Tehran), else `'gemini-3.5-flash-lite,gemini-3.1-flash-lite'`. After a run, `--check` lists missing cues; add skipped ones by hand (one line per cue, key = start ms, `"w":[]` is fine). Never put keys in files or commits.
+
+## 10. Review notes — the notebook (DECISIONS.md §77)
+
+Every finished lesson has a short note in the learner's notebook (`/notebook`), and the daily review asks one of the note's questions instead of calling Gemini. The note is written **once, offline, by us**, from the English subtitles (the source, §1.1) and the Persian lesson text. Sample: `content/software-architecture-complete-guide/lessons/scalability.review.json` (the owner-approved one).
+
+### 10.1 `lessons/<slug>.review.json`
+
+```json
+{
+  "gist": "بار سیستم زیاد شد؟ ==بدون دست زدن به کد== منابع اضافه کن.",   // one sentence: the whole lesson
+  "hook": "تنور دوم",                                                      // 2–3 words that call the idea back
+  "points": ["…", "…", "…"],                                               // exactly 3
+  "example": { "video": "the video's own example", "analogy": "one everyday analogy" },
+  "diagram": "<svg viewBox=… role=\"img\" aria-label=\"…\">…</svg>",       // optional, ~1/3 of lessons
+  "mistake": "«…» + one-line reason",                                      // the common trap
+  "connects_to": [{ "lesson": "stateless", "why": "one line: why it matters here" }],
+  "checks": [                                                              // one per level, in this order
+    { "level": "recall",   "q": "…", "a": "…" },
+    { "level": "why",      "q": "…", "a": "…" },
+    { "level": "apply",    "q": "…", "a": "…" },
+    { "level": "scenario", "q": "…", "a": "…" }
+  ],
+  "reflect": "a «your own work» question, shown from stage 3, optional for the learner"
+}
+```
+
+- Text fields take inline Markdown (`code`, **bold**) and `==highlight==` — the yellow marker. Use it **once or twice per note**, on the single most important phrase (usually in `gist` or one point), never on whole sentences.
+- `gist` + `points` + `example` + `mistake` together: **about 120 words at most** (`validate.py` warns past 130). Only the core of the lesson; drop asides, history, and anything the learner can rebuild from the rest.
+- `checks` are the review questions: stage 1 asks `recall`, 2 `why`, 3 `apply`, 4 `scenario` (intervals 1/3/7/21 days). They must get **genuinely harder**: recall = name/define; why = the reason behind the rule; apply = a small concrete situation with numbers or a choice; scenario = a real tech-lead moment (a manager, a teammate, a deadline, a review) where the learner has to decide and defend. Answers (`a`) are 1–2 short sentences — what a learner should say out loud, not an essay. After the first four, up to four more checks may be added (any level) — «با زحمت» then asks a *different* question of the same level when one exists.
+- `hook`: a memorable image, not a summary (`تنور دوم`, not `مقیاس‌پذیری افقی`).
+- `example`: keep the video's own example (learners remember the video); add one everyday Iranian-life analogy (bakery, taxi, bank queue…). Both short.
+- `connects_to`: only lessons that are really needed to understand this one, or that this one is needed for — 0–3 links, each with a one-line reason. Slugs of the same course.
+- `diagram`: only when the lesson has structure (components, flow, layers) — about a third of lessons. Hand-written SVG, `viewBox` + `role="img"` + `aria-label`, Persian labels, no colours: use the classes `box`, `accent` (the main element), `new` (green, dashed: something added), `line` (connectors, on a `<g>`), `muted`, `strong` (bold text). No scripts, links, `<image>`, `<use>` or hex colours (`validate.py` rejects them). Keep it small: 420×~150.
+- Intro, preview and summary lessons get a **short** note: same fields, shorter text; their checks can be lighter but still stepped.
+- Register: casual Persian as in §5 (می‌شه، نمی‌خواد), English technical terms kept or given with their correct Persian term; never invented jargon.
+
+### 10.2 What a note is not
+
+Not a summary of the lesson text, not the `key_points` again in other words, not a quiz on trivia. If a learner who forgot the lesson reads it in 90 seconds, they should have the idea back. A lesson without a note still works: its review shows `key_points` / `common_mistakes`.
+
+### 10.3 `comparisons.json`
+
+For pairs learners mix up (Layer vs Tier, Cache vs Queue, Scale up vs Scale out). A list of:
+
+```json
+{ "key": "scale-up-vs-scale-out", "title": "Scale up یا Scale out", "a": "Scale up", "b": "Scale out",
+  "rows": [{ "label": "سقف", "a": "داره", "b": "عملاً نداره" }],          // 2–6 rows, short cells
+  "when": { "a": "when to pick A", "b": "when to pick B" },
+  "lessons": ["scalability", "stateless"] }                               // the card is shown only when all are done
+```
+
+The notebook lists them under «مقایسه‌ها»; the daily review sometimes shows one in place of a question once every listed lesson is done. Only real confusions — a handful per course, not one per lesson.
+
+### 10.4 Workflow
+
+Per section, like §4: read the transcripts, write the notes (one per tool call), `python3 tools/authoring/validate.py <slug>`, `php artisan content:import <slug>`, `php artisan test --compact tests/Feature/CourseImporterTest.php`, tick `docs/STORIES.md`, one commit per section. Re-read every note for quality before committing (§1.8): is the gist really the lesson, do the four checks really climb, is the scenario a situation a tech lead would actually face?
 

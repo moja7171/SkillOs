@@ -355,6 +355,20 @@ One flat reviews-first queue, one «شروع امروز» button, remaining coun
 - Fixed 2026-11-11: 10 lessons of `software-architecture-complete-guide` (028, 035, 044, 052, 060, 070, 077, 085, 118, 126) referenced renamed video files that were still named `NNN-conclusion.mp4` / `NNN-summary.mp4` on disk and had no `subtitles` entry. The 50 local files (mp4 + en/fa vtt/srt) were renamed to match `course.json`, which now lists their subtitles, and they got glossaries. **The same rename is needed in the host's media folder (`dl.growwise.ir` / `public_html/media/…`)**, otherwise those 10 videos 404 there.
 - Committed + pushed (`b03f0a3`, `ce60b5e`; `deploy` branch refreshed) on 2026-11-12; waiting for «Update from Remote» in cPanel (deploy.php re-imports all courses; check `/_ops/deploy-log`). The 10 Memi Lavi media renames on `dl.growwise.ir` were already done (all 30 URLs 200). Still open: decision on whole-sentence translation in the live lookup (DECISIONS §75); optional — regenerate Memi Lavi videos 063+ (made with lite) with flash; tap-a-word check on the live site for case-studies.
 
+### [~] S-72 Review notebook + nightly push reminder (DECISIONS.md §77)
+Owner-approved plan (2026-12-01): https://claude.ai/artifact/T7Rt7TzarsiNVKeBWcsUeU
+- [x] 1. Auto-advance after a video (next video → unsolved practices → next lesson, 5 s cancellable countdown)
+- [ ] 2. Review-note format (`<lesson>.review.json`, `comparisons.json`), validator, AUTHORING rules, sample note
+- [ ] 3. Import + schema (`lessons.review_note`, comparisons table, `mastery_records.review_stage`)
+- [ ] 4. Notebook page (`/notebook`)
+- [ ] 5. New daily review (no Gemini, staged questions, three buttons + undo)
+- [ ] 6. Notes for `software-architecture-complete-guide` (17 sections)
+- [ ] 7. PWA (manifest, icons, `sw.js`, install button)
+- [ ] 8. Web Push (package, VAPID, subscriptions, toggle)
+- [ ] 9. Nightly reminder (`review:send-reminders`, profile settings, notification actions)
+- [ ] 10. Cron/push health (`/_ops/health`, `WEBPUSH_PROXY`, README cron guide)
+- [ ] 11. Wrap-up (docs, full suite, memory)
+
 ### [ ] S-60 Videos unreachable from phone/other devices — Cloudflare Tunnel blocked, pivoted to download host + SSH fallback (DECISIONS.md §53/§59, in progress)
 `MEDIA_BASE_URL=http://localhost:8765` only ever worked on the owner's own daily machine. `growwise.ir`'s full DNS was migrated to Cloudflare and a named tunnel built, but `cloudflared` can't reach Cloudflare's edge at all — port 7844 is blocked at the network/carrier level (confirmed on wifi and mobile data alike; `ngrok` hit the same wall). A VPN-proxied workaround was proven to work but the owner declined it as a standing dependency. **App side done:** video/caption `<source>`/`<track>` *and* attachment download links now try an optional download host first (`MEDIA_DOWNLOAD_BASE_URL`) with the local machine as an automatic browser-side fallback — see DECISIONS.md §59. **Infra side, in progress:** owner bought a Parspack download-hosting plan (100GB, `dl.growwise.ir` → Cloudflare-proxied for free SSL) and is uploading all ~72GB of course videos there via `lftp`; once done, `MEDIA_DOWNLOAD_BASE_URL` gets set in production and this closes out. SSH-from-Parspack + reverse-tunnel is still the noted fallback if the download host doesn't pan out. **See DECISIONS.md §53/§59 for exact status.**
 

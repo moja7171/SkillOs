@@ -1117,3 +1117,11 @@ New order (`category_order`): 1) راهنمای کامل تبدیل‌شدن ب�
 
 **Sidebar (same day).** The lesson-done event now carries the lesson id; the sidebar updates its tick, counters, bar and «تمرین مونده» flag live, and the active lesson row has an accent tint distinct from the section headers.
 
+
+## 77. Review notebook: auto-advance, a written note per lesson, staged questions without Gemini (owner request, 2026-12-01, approved plan; implemented 2026-12-02)
+
+**Problem.** «شروع مرور» timed out on the host: when a due lesson had no unanswered authored MCQ, `ReviewQueue::start` called Gemini synchronously (up to 3 tries per lesson, up to 10 lessons). And a review was only a quiz — nothing to re-read, no rhythm.
+
+### 77.1 Auto-advance after a video
+
+When a video ends (`player.on('ended')` dispatches a bubbling `video-ended`): the lesson's next video is picked and played (`playVideoAt`); after the last video the lesson page shows a 5-second countdown with «لغو» / «همین الان» — to `#practices` when the lesson has unsolved practices, else to the next lesson; nothing when neither exists. Fullscreen is exited before scrolling. The countdown target is decided server-side (`data-auto-advance`); the session pane, which also renders `lesson-content`, has no listener and does nothing.

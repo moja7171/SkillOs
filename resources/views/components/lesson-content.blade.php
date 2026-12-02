@@ -47,9 +47,20 @@
                  video: 0,
                  labels: {{ Js::from($lesson->videos->map(fn ($v, $i) => $v->title ?? 'قسمت '.fa_num($i + 1))->values()) }},
                  watchedIds: {{ Js::from($watchedVideoIds->values()) }},
-                 pick(i) { this.video = i; $el.querySelectorAll('video').forEach(v => v.pause()); window.setActiveVideo && window.setActiveVideo($el, i); }
+                 pick(i) { this.video = i; $el.querySelectorAll('video').forEach(v => v.pause()); window.setActiveVideo && window.setActiveVideo($el, i); },
+                 {{-- Auto-advance (DECISIONS.md §77): the next video of this lesson plays by itself; after the last one the
+                      lesson page decides (practices or next lesson) via the window event. --}}
+                 onEnded() {
+                     if (this.video < this.labels.length - 1) {
+                         this.pick(this.video + 1);
+                         this.$nextTick(() => window.playVideoAt && window.playVideoAt($el, this.video));
+                     } else {
+                         window.dispatchEvent(new CustomEvent('lesson-videos-ended'));
+                     }
+                 }
              }"
              @video-watched.window="if (! watchedIds.includes($event.detail.videoId)) watchedIds.push($event.detail.videoId)"
+             @video-ended="onEnded()"
              class="p-4 flex flex-col gap-3">
             @if ($multiVideo)
                 <div class="text-[12.5px] text-muted">این درس {{ fa_num($lesson->videos->count()) }} ویدیو داره — بعد از هرکدوم برو سراغ بعدی.</div>

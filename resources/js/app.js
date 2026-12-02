@@ -1,11 +1,12 @@
 import Alpine from 'alpinejs';
 import 'plyr/dist/plyr.css';
-import { mountPlayers, setActiveVideo } from './player';
+import { mountPlayers, playVideoAt, setActiveVideo } from './player';
 import { mountDownloadFallbacks } from './download-fallback';
 
 window.Alpine = Alpine;
 
 window.setActiveVideo = setActiveVideo;
+window.playVideoAt = playVideoAt;
 
 window.toggleTheme = function () {
     const dark = document.documentElement.classList.toggle('dark');

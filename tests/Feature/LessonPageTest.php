@@ -104,4 +104,29 @@ class LessonPageTest extends TestCase
         $this->assertStringContainsString('href="https://downloads.example.com/course-slug/lesson-slug/starter.zip"', $html);
         $this->assertStringContainsString('data-fallback-src="http://localhost:8765/course-slug/lesson-slug/starter.zip"', $html);
     }
+
+    public function test_after_the_last_video_the_page_counts_down_to_unsolved_practices_first(): void
+    {
+        $user = User::factory()->create();
+        $lesson = Lesson::factory()->withActivities()->create(['order' => 0]);
+        $next = Lesson::factory()->withActivities()->create(['course_id' => $lesson->course_id, 'order' => 1]);
+
+        $this->actingAs($user)->get($lesson->url())->assertOk()
+            ->assertSee('data-auto-advance="practices"', false)
+            ->assertSee('می‌ریم سراغ تمرین‌های این درس');
+
+        Attempt::create(['activity_id' => $lesson->practices()->first()->id, 'user_id' => $user->id, 'result_status' => 'correct', 'evidence' => ['source' => 'free']]);
+
+        $this->actingAs($user)->get($lesson->url())->assertOk()
+            ->assertSee('data-auto-advance="next"', false)
+            ->assertSee($next->title);
+    }
+
+    public function test_no_countdown_on_the_last_lesson_without_pending_practices(): void
+    {
+        $user = User::factory()->create();
+        $lesson = Lesson::factory()->create();
+
+        $this->actingAs($user)->get($lesson->url())->assertOk()->assertDontSee('data-auto-advance', false);
+    }
 }

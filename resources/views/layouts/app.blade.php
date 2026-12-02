@@ -13,5 +13,7 @@
         <main>
             {{ $slot }}
         </main>
+
+        <x-install-banner />
     </body>
 </html>

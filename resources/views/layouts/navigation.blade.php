@@ -76,6 +76,9 @@
             <x-slot name="content">
                 <div class="px-4 py-2 text-[12.5px] text-faint border-b border-line">{{ auth()->user()->name }}</div>
                 <x-dropdown-link :href="route('profile.edit')">پروفایل</x-dropdown-link>
+                <button type="button" x-data="{ ready: !! window.skillosInstallPrompt }" x-on:skillos-install-ready.window="ready = true" x-on:appinstalled.window="ready = false"
+                        x-show="ready" x-cloak x-on:click="$dispatch('skillos-install')"
+                        class="block w-full px-4 py-3 text-start text-[13.5px] text-ink hover:bg-surface2">نصب روی گوشی</button>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">خروج</x-dropdown-link>

@@ -1172,3 +1172,14 @@ Cards 2–4 are attempts on the lesson's learn activity with `evidence.source = 
 **Home.** The review card says «N درس منتظر مرورن» with «حدود M دقیقه» (1.5 minutes a card) and links the notebook.
 
 **Supersedes** in §70: «A review is a recap and one 4-option question» (no recap screen any more; the note is behind a link), generated questions and their report path, and consequence (1). §66's «never repeat an answered practice» still holds for MCQs; note checks do repeat by design, days apart, one level at a time.
+
+## 78. Phone install and the nightly review reminder: PWA, Web Push, cron (owner request, 2026-12-01; implemented 2026-12-02)
+
+Ported from English OS, which runs the same setup on the same cPanel host.
+
+### 78.1 PWA
+
+- `public/manifest.webmanifest` (`lang: fa`, `dir: rtl`, standalone, `start_url /`, light `#f1f3f7`), icons drawn from `favicon.svg` (headless Chrome, transparent): `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (full-bleed, mark inside the 80% safe zone), `apple-touch-icon.png` (180, full-bleed), `badge-96.png` (white mark on transparent: Android uses only the alpha of the status-bar badge).
+- `public/sw.js` has **no cache at all** — not even English OS's small icon cache: SkillOS pages always need the server, and the owner asked for no offline cache. `activate` deletes any cache an old version may have left; a no-op `fetch` handler keeps older Chrome treating the app as installable. Push handlers come with §78.2.
+- `layouts/head` links the manifest and apple-touch icon, keeps `beforeinstallprompt` on `window`, and `theme-color` follows the light/dark toggle. `app.js` registers the worker only in a secure context.
+- Install offer: `<x-install-banner>` on every app page («الان نه» hides it 7 days, an accepted install 30), and «نصب روی گوشی» in the account menu whenever Chrome offers installing. On the host, the document root is `public/` and `.cpanel.yml` copies every file, so `sw.js` is served from `/` (its scope).

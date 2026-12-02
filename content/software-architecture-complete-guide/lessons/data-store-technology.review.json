@@ -1,0 +1,48 @@
+{
+  "gist": "دو مفهوم ذخیره‌سازی: ==SQL برای داده‌ی ساخت‌یافته و سازگاری، NoSQL برای مقیاس غول‌پیکر و داده‌ی بی‌ساختار==.",
+  "hook": "جدول یا سند",
+  "points": [
+    "**SQL**: جدول با ستون‌های ثابت، رابطه بین جدول‌ها، تراکنش **ACID** و زبان استاندارد SQL؛ با بزرگ شدن performance افت می‌کنه.",
+    "**NoSQL**: بدون schema (اغلب سند JSON)، ==eventual consistency==، هر کدوم زبان خودش؛ تا صدها ترابایت.",
+    "مرزها کم‌رنگ شده‌ان: SQL Server و Postgres کوئری JSON دارن، MongoDB هم ACID اضافه کرده."
+  ],
+  "example": {
+    "video": "Baidu بیش از ۳۰۰ ترابایت روی MongoDB داره؛ ولی یه مشتری مدرس MongoDB رو برای SQL Server کنار گذاشت: تراکنش کامل + کوئری JSON.",
+    "analogy": "SQL کمد با کشوهای برچسب‌دار؛ NoSQL انبار بزرگ با جعبه‌هایی که هر کدوم هر چیزی توش هست."
+  },
+  "diagram": "<svg viewBox=\"0 0 420 130\" role=\"img\" aria-label=\"سمت چپ جدول‌های SQL با ستون‌های ثابت که به هم رابطه دارن؛ سمت راست سندهای JSON با فیلدهای متفاوت در NoSQL\"><text class=\"strong\" x=\"105\" y=\"16\" text-anchor=\"middle\">SQL</text><rect class=\"box\" x=\"20\" y=\"26\" width=\"80\" height=\"90\" rx=\"4\"/><g class=\"line\"><line x1=\"20\" y1=\"46\" x2=\"100\" y2=\"46\"/><line x1=\"20\" y1=\"66\" x2=\"100\" y2=\"66\"/><line x1=\"20\" y1=\"86\" x2=\"100\" y2=\"86\"/><line x1=\"110\" y1=\"26\" x2=\"190\" y2=\"26\"/><line x1=\"100\" y1=\"56\" x2=\"110\" y2=\"56\"/></g><rect class=\"box\" x=\"110\" y=\"26\" width=\"80\" height=\"90\" rx=\"4\"/><text class=\"muted\" x=\"60\" y=\"40\" text-anchor=\"middle\">سفارش</text><text class=\"muted\" x=\"150\" y=\"40\" text-anchor=\"middle\">اقلام</text><text class=\"strong\" x=\"315\" y=\"16\" text-anchor=\"middle\">NoSQL</text><rect class=\"accent\" x=\"240\" y=\"26\" width=\"70\" height=\"40\" rx=\"6\"/><rect class=\"accent\" x=\"320\" y=\"26\" width=\"80\" height=\"60\" rx=\"6\"/><rect class=\"accent\" x=\"240\" y=\"76\" width=\"70\" height=\"40\" rx=\"6\"/><text x=\"275\" y=\"50\" text-anchor=\"middle\">{ … }</text><text x=\"360\" y=\"60\" text-anchor=\"middle\">{ … … }</text><text x=\"275\" y=\"100\" text-anchor=\"middle\">{ … }</text></svg>",
+  "mistake": "انتخاب NoSQL برای داده‌ی ساخت‌یافته‌ی چندگیگی فقط چون «مدرن‌تره».",
+  "connects_to": [
+    {
+      "lesson": "non-functional-requirements",
+      "why": "حجم داده یکی از تعیین‌کننده‌های اصلی این انتخابه."
+    },
+    {
+      "lesson": "event-sourcing",
+      "why": "یه الگوی ذخیره‌سازی متفاوت که بعداً می‌بینیم."
+    }
+  ],
+  "checks": [
+    {
+      "level": "recall",
+      "q": "ACID مخفف چیه؟",
+      "a": "Atomicity، Consistency، Isolation، Durability."
+    },
+    {
+      "level": "why",
+      "q": "چرا بیشتر دیتابیس‌های NoSQL فقط eventual consistency می‌دن؟",
+      "a": "به خاطر هدف اصلی‌شون: مقیاس و performance روی سرورهای زیاد؛ ACID کامل با این هدف هزینه داره."
+    },
+    {
+      "level": "apply",
+      "q": "سیستم سفارش آنلاین با موجودی انبار، چند ده گیگ داده و نیاز جدی به سازگاری. SQL یا NoSQL؟",
+      "a": "SQL؛ داده ساخت‌یافته‌ست، حجم غول‌پیکر نیست و تراکنش (ثبت سفارش و کم کردن موجودی با هم) حیاتیه."
+    },
+    {
+      "level": "scenario",
+      "q": "تیم می‌خواد لاگ رویدادهای میلیاردی IoT و سفارش‌های مشتری رو هر دو توی یه MongoDB بریزه «که یکی باشه». به‌عنوان tech lead چی پیشنهاد می‌دی؟",
+      "a": "دو data store: NoSQL برای حجم عظیم و بی‌ساختار رویدادها، SQL برای سفارش‌ها که سازگاری و تراکنش می‌خوان؛ یا دست‌کم بررسی ACID جدید MongoDB با تست واقعی، نه تصمیم از روی یکی بودن."
+    }
+  ],
+  "reflect": "داده‌ی سیستم شما واقعاً «غول‌پیکر» ـه (چند ده ترابایت) یا فقط احساس می‌کنید بزرگه؟"
+}

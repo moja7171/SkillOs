@@ -155,3 +155,59 @@
     background: color-mix(in srgb, var(--accent) 16%, var(--surface));
 }
 .lesson-nav-current .lesson-nav-title { color: var(--accent-text); }
+
+/* ---- Review notebook (DECISIONS.md §77): ruled paper, ink blue, red margin, yellow marker ---- */
+.nb {
+    --nb-paper: #fbfcff; --nb-rule: #dfe6ff; --nb-blue: #2340d8; --nb-red: #d93b30;
+    --nb-hl: #fff07a; --nb-hl-ink: #3a3200; --nb-soft: #eef1ff; --nb-amber: #b86e00; --nb-line: #e2e6f2;
+}
+.dark .nb {
+    --nb-paper: #161b30; --nb-rule: #252e58; --nb-blue: #93a5ff; --nb-red: #ff8378;
+    --nb-hl: #5e5200; --nb-hl-ink: #fff3b0; --nb-soft: #1b2147; --nb-amber: #ffbf5c; --nb-line: #2a3157;
+}
+.nb-paper {
+    background-color: var(--nb-paper);
+    background-image:
+        linear-gradient(to left, transparent 22px, var(--nb-red) 22px, var(--nb-red) 23.5px, transparent 23.5px),
+        repeating-linear-gradient(transparent 0 27px, var(--nb-rule) 27px 28px);
+    line-height: 28px;
+    padding: 8px 36px 14px 16px;
+    font-size: 15px;
+    color: var(--ink);
+}
+.nb-paper.nb-small {
+    background-image:
+        linear-gradient(to left, transparent 16px, var(--nb-red) 16px, var(--nb-red) 17.5px, transparent 17.5px),
+        repeating-linear-gradient(transparent 0 25px, var(--nb-rule) 25px 26px);
+    line-height: 26px;
+    padding: 6px 28px 10px 12px;
+}
+.nb-title { color: var(--nb-blue); font-weight: 800; }
+.nb-part { display: block; margin-top: 12px; font-size: 13px; font-weight: 800; color: var(--nb-red); }
+.nb-ink { color: var(--nb-blue); }
+.nb mark, .nb-mark { background: linear-gradient(transparent 45%, var(--nb-hl) 45%, var(--nb-hl) 88%, transparent 88%); color: inherit; padding-inline: 2px; }
+.nb-hook { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; padding: 0 10px; line-height: 24px; border-radius: 99px; border: 1.5px solid var(--nb-amber); color: var(--nb-amber); white-space: nowrap; }
+.nb-chip { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 0 8px; line-height: 22px; border-radius: 99px; background: var(--nb-soft); color: var(--nb-blue); white-space: nowrap; }
+.nb-due { font-size: 11.5px; padding: 0 8px; line-height: 22px; border-radius: 99px; background: var(--nb-hl); color: var(--nb-hl-ink); white-space: nowrap; }
+.nb ul { margin: 0; padding-inline-start: 20px; list-style: disc; }
+.nb code { font-size: .88em; background: var(--nb-soft); padding: 0 5px; border-radius: 5px; }
+.nb-check { border-top: 1px dashed var(--nb-rule); }
+.nb-check summary { cursor: pointer; font-weight: 600; list-style: none; }
+.nb-check summary::-webkit-details-marker { display: none; }
+.nb-check summary::before { content: '◂'; color: var(--nb-blue); margin-inline-end: 6px; display: inline-block; transition: transform .15s; }
+.nb-check[open] summary::before { transform: rotate(-90deg); }
+.nb-check .nb-answer { color: var(--ok); font-weight: 600; padding-inline-start: 16px; }
+.nb-diagram { display: block; width: 100%; max-width: 440px; margin: 8px 0; border: 1px solid var(--nb-line); border-radius: 12px; background: var(--surface); }
+.nb-diagram svg { display: block; width: 100%; height: auto; }
+.nb-diagram text { font-family: 'Vazirmatn', Tahoma, sans-serif; font-size: 13px; fill: var(--ink); stroke: none; }
+.nb-diagram text.strong { font-weight: 700; }
+.nb-diagram text.muted { fill: var(--muted); }
+.nb-diagram text.new { fill: var(--ok); }
+.nb-diagram .line, .nb-diagram .line * { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.nb-diagram .box { fill: var(--surface); stroke: var(--nb-blue); stroke-width: 1.5; }
+.nb-diagram .accent { fill: var(--nb-soft); stroke: var(--nb-blue); stroke-width: 1.8; }
+.nb-diagram .new:not(text) { stroke: var(--ok); stroke-dasharray: 5 3; }
+.nb-diagram .muted:not(text) { fill: var(--surface2); stroke: var(--line2); }
+.nb-cmp { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.6; background: var(--surface); }
+.nb-cmp th, .nb-cmp td { border: 1px solid var(--nb-line); padding: 5px 9px; text-align: start; vertical-align: top; }
+.nb-cmp th { color: var(--nb-blue); }

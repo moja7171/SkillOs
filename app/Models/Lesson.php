@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 
-#[Fillable(['course_id', 'slug', 'order', 'title', 'section', 'summary', 'content', 'content_en', 'key_points', 'common_mistakes', 'attachments', 'estimated_minutes'])]
+#[Fillable(['course_id', 'slug', 'order', 'title', 'section', 'summary', 'content', 'content_en', 'key_points', 'common_mistakes', 'attachments', 'estimated_minutes', 'review_note'])]
 class Lesson extends Model
 {
     use HasFactory;
@@ -22,6 +22,7 @@ class Lesson extends Model
             'key_points' => 'array',
             'common_mistakes' => 'array',
             'attachments' => 'array',
+            'review_note' => 'array',
         ];
     }
 

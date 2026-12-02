@@ -59,7 +59,8 @@ class HomeTest extends TestCase
 
         $this->actingAs($user)->get(route('home'))->assertOk()
             ->assertSee('۲')
-            ->assertSee('مرور سررسیده')
+            ->assertSee('درس منتظر مرورن')
+            ->assertSee('حدود ۳ دقیقه')
             ->assertSee(route('reviews.start'), false);
     }
 

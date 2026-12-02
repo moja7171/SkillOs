@@ -197,6 +197,50 @@ class CourseImporterTest extends TestCase
         }
     }
 
+    public function test_review_notes_and_comparisons_are_imported_and_replaced_on_reimport(): void
+    {
+        $this->writeCourse(['lessons' => [$this->lesson('a'), $this->lesson('b')]]);
+        File::put("{$this->root}/t/lessons/a.review.json", json_encode($this->note(['connects_to' => [['lesson' => 'b', 'why' => 'دلیل']]]), JSON_UNESCAPED_UNICODE));
+        File::put("{$this->root}/t/comparisons.json", json_encode([$this->comparison('x-vs-y')], JSON_UNESCAPED_UNICODE));
+
+        $result = app(CourseImporter::class)->import('t', root: $this->root);
+
+        $this->assertSame(1, $result['notes']);
+        $this->assertSame(1, $result['comparisons']);
+        $this->assertSame('قلاب کوتاه', Lesson::where('slug', 'a')->sole()->review_note['hook']);
+        $this->assertNull(Lesson::where('slug', 'b')->sole()->review_note);
+        $comparison = Course::where('slug', 't')->sole()->comparisons()->sole();
+        $this->assertSame(['a', 'b'], $comparison->lesson_slugs);
+        $this->assertSame('وقتی الف', $comparison->when_to_use['a']);
+        $this->assertSame(['a', 'b'], $comparison->lessons()->pluck('slug')->all());
+
+        File::put("{$this->root}/t/comparisons.json", json_encode([$this->comparison('p-vs-q')], JSON_UNESCAPED_UNICODE));
+        app(CourseImporter::class)->import('t', root: $this->root);
+
+        $this->assertSame(['p-vs-q'], Course::where('slug', 't')->sole()->comparisons()->pluck('key')->all());
+    }
+
+    public function test_rejects_a_review_note_with_unordered_checks_or_an_unsafe_diagram(): void
+    {
+        $this->writeCourse(['lessons' => [$this->lesson('a')]]);
+        $bad = $this->note();
+        $bad['checks'] = array_reverse($bad['checks']);
+        File::put("{$this->root}/t/lessons/a.review.json", json_encode($bad, JSON_UNESCAPED_UNICODE));
+
+        try {
+            app(CourseImporter::class)->import('t', root: $this->root);
+            $this->fail('Expected an ImportException.');
+        } catch (ImportException $e) {
+            $this->assertStringContainsString('recall, why, apply, scenario', $e->getMessage());
+        }
+
+        File::put("{$this->root}/t/lessons/a.review.json", json_encode($this->note(['diagram' => '<svg viewBox="0 0 1 1" onload="alert(1)"></svg>']), JSON_UNESCAPED_UNICODE));
+
+        $this->expectException(ImportException::class);
+        $this->expectExceptionMessage('diagram');
+        app(CourseImporter::class)->import('t', root: $this->root);
+    }
+
     public function test_artisan_command_reports_errors(): void
     {
         $this->artisan('content:import', ['slug' => 'does-not-exist'])
@@ -250,5 +294,35 @@ class CourseImporterTest extends TestCase
         }
 
         return $l;
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function note(array $overrides = []): array
+    {
+        return array_merge([
+            'gist' => 'یه خطی',
+            'hook' => 'قلاب کوتاه',
+            'points' => ['یک', 'دو', 'سه'],
+            'example' => ['video' => 'مثال', 'analogy' => 'تشبیه'],
+            'mistake' => 'اشتباه',
+            'checks' => array_map(fn ($level) => ['level' => $level, 'q' => "سؤال $level", 'a' => "جواب $level"], CourseImporter::CHECK_LEVELS),
+            'reflect' => 'کار خودت',
+        ], $overrides);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function comparison(string $key): array
+    {
+        return [
+            'key' => $key, 'title' => 'الف یا ب', 'a' => 'الف', 'b' => 'ب',
+            'rows' => [['label' => 'یک', 'a' => '۱', 'b' => '۲'], ['label' => 'دو', 'a' => '۳', 'b' => '۴']],
+            'when' => ['a' => 'وقتی الف', 'b' => 'وقتی ب'],
+            'lessons' => ['a', 'b'],
+        ];
     }
 }

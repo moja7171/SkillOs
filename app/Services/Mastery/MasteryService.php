@@ -41,9 +41,31 @@ class MasteryService
     ];
 
     /**
+     * The review ladder (DECISIONS.md §77): stage → days until the next review. The stage
+     * also picks the question level (recall, why, apply, scenario).
+     */
+    public const STAGE_INTERVAL_DAYS = [1 => 1, 2 => 3, 3 => 7, 4 => 21];
+
+    /** Where a record without a stage enters the ladder: the stage whose interval its level used. */
+    public const LEVEL_STAGE = [
+        'not_started' => 1,
+        'learning' => 1,
+        'familiar' => 2,
+        'proficient' => 3,
+        'mastered' => 4,
+    ];
+
+    /**
      * Apply one finalized attempt to the learner's record for the attempt's lesson.
      *
-     * @return array{old_level: string, new_level: string, delta: int}
+     * Numbers and level move as in §3 for every attempt. The review date follows the review
+     * stage (§77): a review moves the stage (forgot → 1, hard → same, easy → +1; an MCQ
+     * answered in a review counts as easy when right, forgot when wrong) and sets the next
+     * date from it. Any other attempt only places a record that has no stage yet on the
+     * ladder (from its level, same dates as before); once a lesson is on it, only reviews
+     * move its date.
+     *
+     * @return array{old_level: string, new_level: string, delta: int, old_stage: ?int, new_stage: int, before: array<string, mixed>}
      */
     public function applyAttempt(Attempt $attempt): array
     {
@@ -57,41 +79,66 @@ class MasteryService
                 ['numeric_mastery' => 0, 'level' => 'not_started'],
             );
 
+            $before = $this->snapshot($record);
             $oldLevel = $record->level;
+            $oldStage = $record->review_stage;
             $delta = $this->deltaFor($attempt);
             $numeric = max(0, min(self::MAX, $record->numeric_mastery + $delta));
             $level = self::levelFor($numeric);
 
+            $isReview = ($attempt->evidence['source'] ?? null) === 'review';
+            if ($isReview) {
+                $stage = self::nextStage($oldStage ?? self::LEVEL_STAGE[$oldLevel], $attempt->result_status);
+            } else {
+                $stage = $oldStage ?? self::LEVEL_STAGE[$level];
+            }
+            $due = ($isReview || $oldStage === null || $record->next_review_due_at === null)
+                ? now()->addDays(self::STAGE_INTERVAL_DAYS[$stage])->startOfDay()
+                : $record->next_review_due_at;
+
             $record->fill([
                 'numeric_mastery' => $numeric,
                 'level' => $level,
+                'review_stage' => $stage,
                 'last_evaluated_at' => now(),
-                'next_review_due_at' => now()->addDays(self::REVIEW_INTERVAL_DAYS[$level])->startOfDay(),
+                'next_review_due_at' => $due,
             ])->save();
 
-            return ['old_level' => $oldLevel, 'new_level' => $level, 'delta' => $delta];
+            return ['old_level' => $oldLevel, 'new_level' => $level, 'delta' => $delta, 'old_stage' => $oldStage, 'new_stage' => $stage, 'before' => $before];
         });
     }
 
     /**
-     * Takes one attempt's effect back out (a reported review question, DECISIONS.md §70)
-     * and makes the lesson due again so its next review gets a different question.
+     * Puts a record back exactly as a snapshot from applyAttempt() left it — the review's
+     * «برگرد» after a mis-tapped rating (§77). A record that did not exist is deleted.
+     *
+     * @param  array<string, mixed>|null  $before
      */
-    public function revertAttempt(Attempt $attempt): void
+    public function restore(int $userId, int $lessonId, ?array $before): void
     {
-        $record = MasteryRecord::where('user_id', $attempt->user_id)
-            ->where('lesson_id', $attempt->activity->lesson_id)
-            ->first();
+        $record = MasteryRecord::where('user_id', $userId)->where('lesson_id', $lessonId)->first();
         if ($record === null) {
             return;
         }
+        if ($before === null) {
+            $record->delete();
 
-        $numeric = max(0, min(self::MAX, $record->numeric_mastery - $this->deltaFor($attempt)));
-        $record->fill([
-            'numeric_mastery' => $numeric,
-            'level' => self::levelFor($numeric),
-            'next_review_due_at' => today(),
-        ])->save();
+            return;
+        }
+
+        $record->fill($before)->save();
+    }
+
+    /**
+     * forgot (incorrect) → stage 1; hard (correct_with_hint) → same stage; easy (correct) → next, capped at 4.
+     */
+    public static function nextStage(int $stage, string $resultStatus): int
+    {
+        return match ($resultStatus) {
+            'correct' => min(4, $stage + 1),
+            'correct_with_hint', 'partial' => max(1, min(4, $stage)),
+            default => 1,
+        };
     }
 
     public static function levelFor(int $numeric): string
@@ -103,6 +150,24 @@ class MasteryService
         }
 
         return 'learning';
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function snapshot(MasteryRecord $record): ?array
+    {
+        if ($record->wasRecentlyCreated) {
+            return null;
+        }
+
+        return [
+            'numeric_mastery' => $record->numeric_mastery,
+            'level' => $record->level,
+            'review_stage' => $record->review_stage,
+            'last_evaluated_at' => $record->last_evaluated_at?->toDateTimeString(),
+            'next_review_due_at' => $record->next_review_due_at?->toDateTimeString(),
+        ];
     }
 
     protected function deltaFor(Attempt $attempt): int

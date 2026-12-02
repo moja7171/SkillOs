@@ -80,6 +80,51 @@
 
                 <x-lesson-content :lesson="$lesson" class="card" />
 
+                {{-- Auto-advance after the last video (DECISIONS.md §77): unsolved practices first, else the next lesson;
+                     a 5-second countdown the learner can cancel. Nothing happens when neither exists. --}}
+                @php
+                    $practicesPending = $practiceProgress['total'] > 0 && $practiceProgress['passed'] < $practiceProgress['total'];
+                    $advanceTo = $practicesPending ? 'practices' : ($next ? 'next' : null);
+                @endphp
+                @if ($advanceTo)
+                    <div x-data="{
+                            left: 0,
+                            timer: null,
+                            start() {
+                                this.stop();
+                                this.left = 5;
+                                this.timer = setInterval(() => { this.left--; if (this.left <= 0) { this.go(); } }, 1000);
+                            },
+                            stop() { clearInterval(this.timer); this.timer = null; this.left = 0; },
+                            go() {
+                                this.stop();
+                                if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); }
+                                @if ($advanceTo === 'practices')
+                                    document.getElementById('practices')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                @else
+                                    window.location.href = {{ Js::from($next->url()) }};
+                                @endif
+                            },
+                            fa(n) { return String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); },
+                         }"
+                         @lesson-videos-ended.window="start()"
+                         data-auto-advance="{{ $advanceTo }}"
+                         x-show="left > 0" x-cloak
+                         role="status" aria-live="polite"
+                         class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:end-6 z-40 card px-4 py-3 flex items-center gap-3 shadow-lg max-w-md">
+                        <span class="w-9 h-9 rounded-full grid place-items-center shrink-0 font-bold text-[15px]" style="border: 2px solid var(--accent);" x-text="fa(left)"></span>
+                        <span class="text-[13.5px] min-w-0 flex-1">
+                            @if ($advanceTo === 'practices')
+                                می‌ریم سراغ تمرین‌های این درس…
+                            @else
+                                می‌ریم درس بعدی: <span class="font-semibold">{{ $next->title }}</span>
+                            @endif
+                        </span>
+                        <button type="button" class="btn btn-sm btn-primary shrink-0" @click="go()">همین الان</button>
+                        <button type="button" class="btn btn-sm btn-ghost shrink-0" @click="stop()">لغو</button>
+                    </div>
+                @endif
+
                 <div class="card" id="practices">
                     <div class="card-h"><h3>تمرین‌ها <span class="text-faint font-normal">· {{ fa_num($practiceProgress['passed']) }} از {{ fa_num($lesson->practices->count()) }} پاس‌شده</span></h3></div>
                     @forelse ($lesson->practices as $practice)

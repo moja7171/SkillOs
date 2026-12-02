@@ -6,6 +6,10 @@
             @include('profile.partials.update-profile-information-form')
         </div>
 
+        <div class="card p-6" id="reminders">
+            @include('profile.partials.review-reminder-form')
+        </div>
+
         <div class="card p-6">
             @include('profile.partials.update-password-form')
         </div>

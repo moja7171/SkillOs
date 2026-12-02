@@ -1,0 +1,48 @@
+{
+  "gist": "Factory اجازه می‌ده ==آبجکت بسازی بدون مشخص کردن کلاس دقیقش==؛ عوض کردن پیاده‌سازی فقط یه جا تغییر می‌خواد.",
+  "hook": "new چسبه",
+  "points": [
+    "یه اینترفیس (`IWeatherProvider`) و یه متد factory (`GetWeatherProvider`) که پیاده‌سازی رو برمی‌گردونه.",
+    "کد صدازننده نمی‌دونه کدوم کلاسه؛ ==عوض کردن ارائه‌دهنده = تغییر یه خط داخل factory==.",
+    "Factory پیشرفته: بر اساس پارامتر (مثلاً قاره) یا فایل پیکربندی تصمیم می‌گیره؛ پایه‌ی الگوهای دیگه مثل Repository."
+  ],
+  "example": {
+    "video": "ارائه‌دهنده‌ی HotOrNotWeather ورشکست شد و باید به EtherNeatherWeather می‌رفتن؛ با `new HONWeather()` پخش در کل کد، یه کار طاقت‌فرسا.",
+    "analogy": "به‌جای اینکه هر کارمند خودش راننده استخدام کنه، به واحد تدارکات می‌گی «یه ماشین می‌خوام»؛ شرکت تاکسی عوض بشه، کسی نمی‌فهمه."
+  },
+  "diagram": "<svg viewBox=\"0 0 420 140\" role=\"img\" aria-label=\"کد از WeatherFactory یه IWeatherProvider می‌گیره؛ پشتش HONWeather یا جایگزینش ENWeather\"><rect class=\"box\" x=\"150\" y=\"8\" width=\"120\" height=\"30\" rx=\"6\"/><text x=\"210\" y=\"28\" text-anchor=\"middle\">کد صدازننده</text><g class=\"line\"><line x1=\"210\" y1=\"38\" x2=\"210\" y2=\"54\"/></g><rect class=\"accent\" x=\"130\" y=\"54\" width=\"160\" height=\"32\" rx=\"6\"/><text class=\"strong\" x=\"210\" y=\"75\" text-anchor=\"middle\">WeatherFactory</text><g class=\"line\"><line x1=\"210\" y1=\"86\" x2=\"95\" y2=\"106\"/><line x1=\"210\" y1=\"86\" x2=\"325\" y2=\"106\"/></g><rect class=\"muted\" x=\"30\" y=\"106\" width=\"130\" height=\"28\" rx=\"6\"/><text x=\"95\" y=\"125\" text-anchor=\"middle\">HONWeather</text><rect class=\"box new\" x=\"260\" y=\"106\" width=\"130\" height=\"28\" rx=\"6\"/><text class=\"new\" x=\"325\" y=\"125\" text-anchor=\"middle\">ENWeather</text></svg>",
+  "mistake": "`new` کردن کلاس سرویس‌دهنده‌ی بیرونی توی ده جای کد.",
+  "connects_to": [
+    {
+      "lesson": "di",
+      "why": "factory method یکی از راه‌های تزریق وابستگیه."
+    },
+    {
+      "lesson": "the-repository-pattern",
+      "why": "repository از factory برای گرفتن پیاده‌سازی استفاده می‌کنه."
+    }
+  ],
+  "checks": [
+    {
+      "level": "recall",
+      "q": "الگوی Factory چه کاری رو ممکن می‌کنه؟",
+      "a": "ساختن آبجکت بدون مشخص کردن کلاس دقیقش؛ کد با اینترفیس کار می‌کنه و factory پیاده‌سازی رو می‌ده."
+    },
+    {
+      "level": "why",
+      "q": "چرا ورشکست شدن ارائه‌دهنده‌ی آب‌وهوا بدون factory این‌قدر گرون بود؟",
+      "a": "چون `HONWeather` همه‌جای کد مستقیم `new` شده بود و باید همه‌ی اون جاها پیدا و عوض و تست می‌شد."
+    },
+    {
+      "level": "apply",
+      "q": "اپ باید برای کاربرهای ایران از درگاه پرداخت A و برای بقیه از B استفاده کنه. factory رو چطور طراحی می‌کنی؟",
+      "a": "اینترفیس `IPaymentGateway` و متد `GetGateway(country)` که بر اساس کشور A یا B رو برمی‌گردونه؛ بقیه‌ی کد فقط با اینترفیس کار می‌کنه."
+    },
+    {
+      "level": "scenario",
+      "q": "قرارداد با سرویس پیامک فعلی سه ماه دیگه تموم می‌شه و کلاسش توی ۴۰ فایل `new` شده. به‌عنوان tech lead برنامه‌ات چیه؟",
+      "a": "همین الان یه اینترفیس و یه factory بسازید و قدم‌به‌قدم ۴۰ جا رو به factory وصل کنید؛ وقتی سرویس جدید اومد، فقط یه پیاده‌سازی جدید و یه خط توی factory."
+    }
+  ],
+  "reflect": "کدوم سرویس بیرونی رو اگه فردا مجبور به تعویضش بشید، بیشترین دردسر رو دارید؟"
+}

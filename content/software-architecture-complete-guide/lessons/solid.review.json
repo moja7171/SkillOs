@@ -1,0 +1,51 @@
+{
+  "gist": "SOLID پنج اصل Bob Martin برای ==کد قابل‌فهم، منعطف و نگهداری‌پذیره==؛ بدیهی‌ان، ولی راحت یادمون می‌رن.",
+  "hook": "پنج حرف محکم",
+  "points": [
+    "**S**ingle Responsibility: هر کلاس یا متد ==فقط یه مسئولیت==. **O**pen-Closed: باز برای گسترش، بسته برای تغییر.",
+    "**L**iskov: جایگزین کردن زیرنوع ==رفتار رو عوض نکنه== (behavioral subtyping)؛ نه exception تازه، نه کار پنهان.",
+    "**I**nterface Segregation: چند اینترفیس نازک بهتر از یه اینترفیس چاق. **D**ependency Inversion: همون DI."
+  ],
+  "example": {
+    "video": "Liskov: `AdvancedSender` که بی‌خبر یه کپی هم به آرشیو می‌فرسته اصل رو شکسته. S: «چی لاگ بشه» و «کجا نوشته بشه» دو کلاس جدان.",
+    "analogy": "آشپزخونه: هر کس یه کار (S)؛ آشپز جانشین همون غذا رو همون‌طور می‌پزه (L)."
+  },
+  "mistake": "اینترفیس چاقی که هی متد بهش اضافه می‌شه و یه کلاس سه‌کاره مجبور به پیاده‌سازی همه‌شه.",
+  "connects_to": [
+    {
+      "lesson": "extensibility",
+      "why": "Open-Closed همون ایلیتی توسعه‌پذیریه."
+    },
+    {
+      "lesson": "di",
+      "why": "D در SOLID همون تزریق وابستگیه."
+    },
+    {
+      "lesson": "testability",
+      "why": "Single Responsibility پایه‌ی تست‌پذیریه."
+    }
+  ],
+  "checks": [
+    {
+      "level": "recall",
+      "q": "پنج اصل SOLID رو نام ببر.",
+      "a": "Single Responsibility، Open-Closed، Liskov Substitution، Interface Segregation، Dependency Inversion."
+    },
+    {
+      "level": "why",
+      "q": "Liskov با چندریختی (polymorphism) چه فرقی داره؟",
+      "a": "چندریختی می‌گه کد با زیرنوع کامپایل و اجرا می‌شه؛ Liskov می‌گه رفتار هم نباید عوض بشه، نه exception تازه، نه کار پنهان."
+    },
+    {
+      "level": "apply",
+      "q": "اینترفیس `IReportService` ده متد داره: ساخت گزارش، ارسال ایمیل، خروجی PDF و … . با کدوم اصل و چطور اصلاحش می‌کنی؟",
+      "a": "Interface Segregation (و Single Responsibility): به چند اینترفیس کوچیک مثل `IReportBuilder`، `IReportExporter`، `IReportMailer` می‌شکنیش."
+    },
+    {
+      "level": "scenario",
+      "q": "یه همکار کلاس `PaymentGateway` رو با زیرکلاسی جایگزین کرده که برای مبلغ بالای ۱۰ میلیون exception تازه پرت می‌کنه و چند جا از کار افتاده. به‌عنوان tech lead توی review چی می‌گی؟",
+      "a": "اصل Liskov شکسته: زیرنوع رفتار قرارداد اصلی رو عوض کرده. یا محدودیت باید توی قرارداد اصلی و صریح باشه، یا این رفتار جای دیگه‌ای (مثلاً یه validator جدا) بره."
+    }
+  ],
+  "reflect": "کدوم اصل SOLID توی کد شما بیشتر از همه زیر پا گذاشته می‌شه؟"
+}

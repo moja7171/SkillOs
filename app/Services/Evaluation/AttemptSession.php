@@ -20,22 +20,87 @@ use Illuminate\Support\Facades\DB;
  *   source          free|review|lesson_done — where the attempt was launched from
  *   history         [{response, verdict, feedback}]
  *   level_change    {from, to} when the lesson's level moved on finalize
+ *   kind            review only: mcq|check|comparison|points (DECISIONS.md §77)
+ *   stage           review only: the lesson's review stage when the card was opened
+ *   check           review only: index of the note's check asked
+ *   comparison_id   review only: the comparison card shown
+ *   rating          review only: forgot|hard|easy (the learner's own rating)
+ *   stage_change    review only: {from, to}
+ *   before          review only: the mastery record before this attempt, for «برگرد»
  */
 class AttemptSession
 {
     public const MAX_HINTS = 2;
 
+    /** A self-rated review card stores its button as the result (DECISIONS.md §77.3). */
+    public const RATINGS = ['forgot' => 'incorrect', 'hard' => 'correct_with_hint', 'easy' => 'correct'];
+
+    /** How long after a rating «برگرد» is still accepted (the page offers it for a few seconds). */
+    public const UNDO_SECONDS = 120;
+
     public function __construct(protected Evaluator $evaluator, protected MasteryService $mastery) {}
 
-    public function start(User $user, Activity $activity, string $source = 'free'): Attempt
+    /**
+     * @param  array<string, mixed>  $extra  more evidence (a review card's kind, stage, …)
+     */
+    public function start(User $user, Activity $activity, string $source = 'free', array $extra = []): Attempt
     {
         return $user->attempts()->create([
             'activity_id' => $activity->id,
             'started_at' => now(),
             'result_status' => 'started',
             'hint_level' => 0,
-            'evidence' => ['source' => $source, 'hints_shown' => 0, 'history' => []],
+            'evidence' => ['source' => $source, 'hints_shown' => 0, 'history' => []] + $extra,
         ]);
+    }
+
+    /**
+     * The learner's own rating of a review card (note question, comparison, key points):
+     * «یادم نبود» / «با زحمت» / «راحت» (DECISIONS.md §77).
+     */
+    public function rate(Attempt $attempt, string $rating): void
+    {
+        if (! $this->isSelfRated($attempt) || ! $this->isOpen($attempt) || ! isset(self::RATINGS[$rating])) {
+            throw new \LogicException('Only an open, self-rated review card can be rated.');
+        }
+
+        $evidence = $attempt->evidence;
+        $evidence['rating'] = $rating;
+        $evidence['revealed'] = true;
+        $attempt->evidence = $evidence;
+        $this->finalize($attempt, self::RATINGS[$rating]);
+    }
+
+    /**
+     * «برگرد» right after a rating: the lesson's record goes back exactly as it was and the
+     * card is open again on its answer, ready to be rated anew.
+     */
+    public function undoRating(Attempt $attempt): bool
+    {
+        $evidence = $attempt->evidence ?? [];
+        if (! $this->isSelfRated($attempt) || empty($evidence['rating']) || $attempt->completed_at === null
+            || $attempt->completed_at->lt(now()->subSeconds(self::UNDO_SECONDS))) {
+            return false;
+        }
+
+        DB::transaction(function () use ($attempt, $evidence) {
+            $this->mastery->restore($attempt->user_id, $attempt->activity->lesson_id, $evidence['before'] ?? null);
+
+            unset($evidence['rating'], $evidence['before'], $evidence['stage_change'], $evidence['level_change']);
+            $attempt->evidence = $evidence;
+            $attempt->result_status = 'started';
+            $attempt->completed_at = null;
+            $attempt->save();
+        });
+
+        return true;
+    }
+
+    public function isSelfRated(Attempt $attempt): bool
+    {
+        $evidence = $attempt->evidence ?? [];
+
+        return ($evidence['source'] ?? null) === 'review' && in_array($evidence['kind'] ?? null, ['check', 'comparison', 'points'], true);
     }
 
     /**
@@ -125,9 +190,15 @@ class AttemptSession
             $attempt->save();
 
             $change = $this->mastery->applyAttempt($attempt);
+            $evidence = $attempt->evidence;
             if ($change['old_level'] !== $change['new_level']) {
-                $evidence = $attempt->evidence;
                 $evidence['level_change'] = ['from' => $change['old_level'], 'to' => $change['new_level']];
+            }
+            if (($evidence['source'] ?? null) === 'review') {
+                $evidence['stage_change'] = ['from' => $change['old_stage'], 'to' => $change['new_stage']];
+                $evidence['before'] = $change['before'];
+            }
+            if ($evidence !== $attempt->evidence) {
                 $attempt->evidence = $evidence;
                 $attempt->save();
             }

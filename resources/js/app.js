@@ -1,14 +1,18 @@
 import Alpine from 'alpinejs';
 import 'plyr/dist/plyr.css';
-import { mountPlayers, setActiveVideo } from './player';
+import { mountPlayers, playVideoAt, setActiveVideo } from './player';
 import { mountDownloadFallbacks } from './download-fallback';
+import { pushAlerts } from './push';
 
 window.Alpine = Alpine;
+Alpine.data('pushAlerts', pushAlerts);
 
 window.setActiveVideo = setActiveVideo;
+window.playVideoAt = playVideoAt;
 
 window.toggleTheme = function () {
     const dark = document.documentElement.classList.toggle('dark');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#161b22' : '#f1f3f7');
     try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
 };
 
@@ -29,5 +33,12 @@ function isolateCodeLines() {
     });
 }
 document.addEventListener('DOMContentLoaded', () => { isolateCodeLines(); mountPlayers(); mountDownloadFallbacks(); });
+
+// PWA (DECISIONS.md §78). Service workers need a secure context (HTTPS or localhost).
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => { /* installability is an enhancement only */ });
+    });
+}
 
 Alpine.start();

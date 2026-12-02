@@ -22,8 +22,9 @@ class ImportCourse extends Command
             return self::FAILURE;
         }
 
-        $this->info(sprintf('Imported "%s": %d lessons, %d practices%s.',
+        $this->info(sprintf('Imported "%s": %d lessons, %d practices%s%s.',
             $result['course']->title, $result['lessons'], $result['practices'],
+            $result['notes'] || $result['comparisons'] ? ", {$result['notes']} review notes, {$result['comparisons']} comparisons" : '',
             $result['pruned'] ? ", pruned {$result['pruned']} lessons" : ''));
 
         return self::SUCCESS;

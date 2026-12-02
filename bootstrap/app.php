@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\OpsController;
+use App\Http\Controllers\ReviewReminderController;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 
@@ -17,6 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // purpose: no session/CSRF, so /_ops/migrate works before the database exists.
         then: function () {
             Route::get('_ops/{action}', OpsController::class)->name('ops');
+            // «یه ساعت دیگه» on the nightly reminder (DECISIONS.md §78.3): the service worker
+            // POSTs this in the background with no session or CSRF token, so the signed,
+            // expiring URL is the whole authorization.
+            Route::post('reminders/{user}/snooze', [ReviewReminderController::class, 'snooze'])
+                ->middleware(['signed', 'throttle:10,1', SubstituteBindings::class])
+                ->name('reminders.snooze');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

@@ -110,6 +110,8 @@ content/<course-slug>/
   course.json            title, description, outcome_statement, source_note, lessons[]
   lessons/<lesson-slug>.md             lesson text (markdown, Persian, English terms kept)
   lessons/<lesson-slug>.practices.json practices[] (§4.2 payload + key, title, estimated_minutes)
+  lessons/<lesson-slug>.review.json    optional review note (gist, hook, points, example, diagram, mistake, connects_to, checks, reflect) — AUTHORING §10
+  comparisons.json                     optional «X vs Y» cards (key, title, a, b, rows, when, lessons) — AUTHORING §10.3
 ```
 
 `course.json` lesson entry: `{slug, title, summary, estimated_minutes, key_points[], common_mistakes[], videos: [{title, url}], prerequisites: [slug] (default: previous lesson)}`.
@@ -148,7 +150,7 @@ Contract unchanged: `MasteryService::applyAttempt(Attempt)` is the only writer; 
 
 ## 6. Reviews
 
-`ReviewQueue` — DECISIONS.md §70: due lessons (active enrollments, oldest first, 10 a day), one unanswered 4-option question each (authored, else generated), recap from `key_points`/`common_mistakes`. There is no daily plan.
+`ReviewQueue` — DECISIONS.md §77 (replaces §70's review part): due lessons (active enrollments, oldest first, 10 a day, interleaved by section), one card each and no AI call: an unanswered authored MCQ, else now and then a comparison card, else the review note's question for the lesson's stage (recall/why/apply/scenario), else its key points. Self-rated cards: «یادم نبود» → stage 1, «با زحمت» → same, «راحت» → next; stage intervals 1/3/7/21 days (`mastery_records.review_stage`). The notebook (`/notebook`) lists the notes of finished lessons. There is no daily plan.
 
 ## 7. Lifecycle
 

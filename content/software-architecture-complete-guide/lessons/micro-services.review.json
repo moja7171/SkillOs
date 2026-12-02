@@ -1,0 +1,52 @@
+{
+  "gist": "Microservices یعنی ==هر کارکرد یه سرویس جدا و سست‌متصل== با پروتکل سبک؛ مشکلات monolith رو حل می‌کنه ولی پیچیدگی توزیع‌شده میاره.",
+  "hook": "۷۰۰ سرویس نتفلیکس",
+  "points": [
+    "مشکلات monolith: یه exception ==کل process رو می‌خوابونه==، هر آپدیت یعنی کل کد، یه پلتفرم، منابع یکسان برای همه.",
+    "microservices: خطا محدود به یه سرویس، آپدیت جدا، پلتفرم متفاوت، منابع جدا. IO2 همین بود.",
+    "معایب: ==تعداد زیاد که پایش اجباری می‌خواد== (Eureka)، طراحی سخت سیستم توزیع‌شده، تست سخت‌تر به خاطر وابستگی‌ها."
+  ],
+  "example": {
+    "video": "اولین سرویس یه تیم ناآشنا با microservices: سه ماه طراحی برای ۵۰۰ خط کد؛ و Netflix با بیش از ۷۰۰ سرویس.",
+    "analogy": "فودکورت در برابر یه رستوران بزرگ: هر غرفه جدا باز و بسته می‌شه، ولی مدیریت کل سالن سخت‌تره."
+  },
+  "diagram": "<svg viewBox=\"0 0 420 140\" role=\"img\" aria-label=\"سمت راست یه monolith با همه‌ی ماژول‌ها در یه process؛ سمت چپ همون ماژول‌ها به‌شکل سرویس‌های جدا\"><text class=\"strong\" x=\"320\" y=\"14\" text-anchor=\"middle\">Monolith</text><rect class=\"muted\" x=\"240\" y=\"24\" width=\"160\" height=\"96\" rx=\"8\"/><rect class=\"box\" x=\"255\" y=\"34\" width=\"130\" height=\"22\" rx=\"6\"/><text x=\"320\" y=\"50\" text-anchor=\"middle\">کارمندان</text><rect class=\"box\" x=\"255\" y=\"62\" width=\"130\" height=\"22\" rx=\"6\"/><text x=\"320\" y=\"78\" text-anchor=\"middle\">حقوق</text><rect class=\"box\" x=\"255\" y=\"90\" width=\"130\" height=\"22\" rx=\"6\"/><text x=\"320\" y=\"106\" text-anchor=\"middle\">مرخصی</text><text class=\"strong\" x=\"100\" y=\"14\" text-anchor=\"middle\">Microservices</text><rect class=\"box\" x=\"20\" y=\"30\" width=\"75\" height=\"26\" rx=\"6\"/><text x=\"57.5\" y=\"48\" text-anchor=\"middle\">کارمندان</text><rect class=\"accent\" x=\"105\" y=\"30\" width=\"75\" height=\"26\" rx=\"6\"/><text class=\"strong\" x=\"142.5\" y=\"48\" text-anchor=\"middle\">حقوق</text><rect class=\"box\" x=\"60\" y=\"90\" width=\"75\" height=\"26\" rx=\"6\"/><text x=\"97.5\" y=\"108\" text-anchor=\"middle\">مرخصی</text><g class=\"line\"><line x1=\"57\" y1=\"56\" x2=\"90\" y2=\"90\"/><line x1=\"142\" y1=\"56\" x2=\"110\" y2=\"90\"/><line x1=\"95\" y1=\"43\" x2=\"105\" y2=\"43\"/></g><text class=\"muted\" x=\"100\" y=\"134\" text-anchor=\"middle\">هر کدوم process خودش</text></svg>",
+  "mistake": "رفتن به microservices بدون برنامه‌ی پایش.",
+  "connects_to": [
+    {
+      "lesson": "loose-coupling",
+      "why": "بدون اتصال سست، microservices تار عنکبوت می‌شه."
+    },
+    {
+      "lesson": "logging-monitoring",
+      "why": "پایش و correlation ID بخش جدانشدنی microservicesـه."
+    },
+    {
+      "lesson": "mapping-the-components",
+      "why": "IO2 در عمل یه طراحی microservices بود."
+    }
+  ],
+  "checks": [
+    {
+      "level": "recall",
+      "q": "چهار مشکل monolith که microservices حلشون می‌کنه چیه؟",
+      "a": "یه exception کل اپ رو می‌خوابونه، آپدیت فقط برای کل کد، محدودیت به یه پلتفرم، و تخصیص منابع یکسان به همه‌ی بخش‌ها."
+    },
+    {
+      "level": "why",
+      "q": "چرا توی microservices پایش اختیاری نیست؟",
+      "a": "چون با ده‌ها یا صدها سرویس، واقع‌بینانه نیست همه همیشه سالم باشن؛ بدون پایش نمی‌فهمی کدوم افتاده."
+    },
+    {
+      "level": "apply",
+      "q": "توی یه سیستم HR، محاسبه‌ی حقوق ماهانه خیلی سنگینه ولی بقیه سبک‌ان. microservices چه کمکی می‌کنه؟",
+      "a": "سرویس حقوق جدا می‌شه و منابع بیشتری (مثلاً ماشین‌های قوی‌تر یا بیشتر) فقط به اون داده می‌شه، بدون اینکه کل اپ رو بزرگ کنی."
+    },
+    {
+      "level": "scenario",
+      "q": "مدیرعامل می‌خواد monolith پایدار و موفق شرکت شش ماهه به microservices تبدیل بشه «چون نتفلیکس این‌کارو کرد». به‌عنوان tech lead چی می‌گی؟",
+      "a": "اول مشکل واقعی رو می‌پرسی (آپدیت کند؟ بار نامتوازن؟ تیم‌های زیاد؟)؛ اگه هست، تدریجی جدا کنید (اول بخش‌های پرتغییر یا سنگین) با پایش از روز اول؛ اگه نیست، هزینه‌ی پیچیدگی توجیه نداره."
+    }
+  ],
+  "reflect": "اگه سیستم شما monolithـه، کدوم بخشش بیشترین دلیل رو برای جدا شدن داره؟"
+}

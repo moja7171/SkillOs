@@ -1,0 +1,26 @@
+{
+  "gist": "توی معماری stateless ==state فقط توی data store و UI ـه، هیچ‌وقت توی کد سرویس==؛ تنها راه scale out و redundancy واقعی.",
+  "hook": "سرور فراموشکار",
+  "points": [
+    "اگه فقط یه الگو رو «حتماً» پیاده کنی، به گفته‌ی مدرس همینه.",
+    "**Load balancer** دو کار داره: پخش بار (scalability) و با liveness request ==سرور خراب رو کنار می‌ذاره== (redundancy). حداقل سه نمونه.",
+    "سرویس stateful با load balancer نمی‌سازه: درخواست بعدی به سروری می‌ره که کاربر رو نمی‌شناسه."
+  ],
+  "example": {
+    "video": "Login روی سرور ۱ و اطلاعات کاربر توی یه متغیر؛ درخواست «افزودن به سبد» به سرور ۲ می‌ره و کاربر پیام «دوباره وارد شو» می‌گیره.",
+    "analogy": "صندوق بانک: هر صندوقدار پرونده‌ی تو رو از سیستم مرکزی باز می‌کنه، نه از حافظه‌ی خودش؛ برای همین هر صندوقی بری فرقی نمی‌کنه."
+  },
+  "diagram": "<svg viewBox=\"0 0 420 150\" role=\"img\" aria-label=\"load balancer درخواست‌ها رو بین سه سرور stateless پخش می‌کنه و همه‌ی سرورها state کاربر رو از یه data store مشترک می‌خونن\"><g class=\"line\"><line x1=\"210\" y1=\"36\" x2=\"80\" y2=\"62\"/><line x1=\"210\" y1=\"36\" x2=\"210\" y2=\"62\"/><line x1=\"210\" y1=\"36\" x2=\"340\" y2=\"62\"/><line x1=\"80\" y1=\"88\" x2=\"210\" y2=\"114\"/><line x1=\"210\" y1=\"88\" x2=\"210\" y2=\"114\"/><line x1=\"340\" y1=\"88\" x2=\"210\" y2=\"114\"/></g><rect class=\"accent\" x=\"150\" y=\"8\" width=\"120\" height=\"28\" rx=\"7\"/><text class=\"strong\" x=\"210\" y=\"27\" text-anchor=\"middle\">load balancer</text><rect class=\"box\" x=\"30\" y=\"62\" width=\"100\" height=\"26\" rx=\"6\"/><text x=\"80\" y=\"80\" text-anchor=\"middle\">سرور ۱</text><rect class=\"box\" x=\"160\" y=\"62\" width=\"100\" height=\"26\" rx=\"6\"/><text x=\"210\" y=\"80\" text-anchor=\"middle\">سرور ۲</text><rect class=\"box\" x=\"290\" y=\"62\" width=\"100\" height=\"26\" rx=\"6\"/><text x=\"340\" y=\"80\" text-anchor=\"middle\">سرور ۳</text><rect class=\"accent\" x=\"140\" y=\"114\" width=\"140\" height=\"28\" rx=\"7\"/><text class=\"strong\" x=\"210\" y=\"133\" text-anchor=\"middle\">data store (state)</text></svg>",
+  "mistake": "نگه داشتن session یا سبد خرید توی حافظه‌ی سرور «چون سریع‌تره».",
+  "connects_to": [
+    { "lesson": "scalability", "why": "scale out بدون stateless کار نمی‌کنه." },
+    { "lesson": "caching", "why": "یه cache توزیع‌شده جای خوبی برای state مشترکه." }
+  ],
+  "checks": [
+    { "level": "recall", "q": "توی معماری stateless، state اپلیکیشن کجا ذخیره می‌شه؟", "a": "فقط توی data store و UI (اگه باشه)؛ هیچ‌وقت توی کد اپلیکیشن." },
+    { "level": "why", "q": "چرا سرویس stateful با load balancer مشکل داره؟", "a": "چون درخواست بعدی کاربر ممکنه به سرور دیگه‌ای بره که state رو نداره؛ و اگه سرور اول بیفته، state گم می‌شه." },
+    { "level": "apply", "q": "سرویس، سبد خرید رو توی یه dictionary داخل حافظه نگه می‌داره و قراره سه نمونه پشت load balancer بره. چی رو عوض می‌کنی؟", "a": "سبد خرید رو به یه data store مشترک (مثلاً یه cache توزیع‌شده یا دیتابیس) منتقل می‌کنی تا هر نمونه بتونه بخونه و بنویسه." },
+    { "level": "scenario", "q": "یکی پیشنهاد می‌ده به‌جای stateless کردن، «sticky session» روی load balancer بذاریم تا هر کاربر همیشه به یه سرور بره. به‌عنوان tech lead چی می‌گی؟", "a": "مشکل redundancy رو حل نمی‌کنه (سرور بیفته، state کاربرها گم می‌شه) و پخش بار رو هم نامتوازن می‌کنه؛ راه درست بردن state به data store مشترکه." }
+  ],
+  "reflect": "توی سرویس‌هاتون هنوز چه چیزی توی حافظه‌ی سرور نگه داشته می‌شه؟"
+}

@@ -130,6 +130,16 @@ export function setActiveVideo(groupEl, activeIndex) {
     });
 }
 
+// Starts the video at `index` inside a lesson's video group (used by auto-advance after the
+// previous one ends; the browser allows it because the learner already started playback).
+export function playVideoAt(groupEl, index) {
+    const el = groupEl.querySelectorAll('.js-player')[index];
+    const player = el && mountedPlayers.get(el);
+    if (!player) return;
+    const started = player.play();
+    if (started && typeof started.catch === 'function') started.catch(() => { /* autoplay refused: the learner presses play */ });
+}
+
 export function mountPlayers(root = document) {
     root.querySelectorAll('.js-player').forEach((el) => {
         if (el.dataset.mounted) return;
@@ -214,7 +224,13 @@ export function mountPlayers(root = document) {
             });
             player.on('seeked', save);
             player.on('pause', save);
-            player.on('ended', () => { write(positionKey(id), '0'); markWatched(id); });
+            player.on('ended', () => {
+                write(positionKey(id), '0');
+                markWatched(id);
+                // Auto-advance (lesson-content picks the next video, lessons/show counts down
+                // to the practices or the next lesson). Bubbles from the <video> to its group.
+                el.dispatchEvent(new CustomEvent('video-ended', { bubbles: true, detail: { videoId: Number(id) } }));
+            });
         }
 
         player.on('ratechange', () => write(SPEED_KEY, String(player.speed)));

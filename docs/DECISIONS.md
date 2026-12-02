@@ -337,6 +337,8 @@ Also recorded: the Breeze tests for removed features (email verification, passwo
 
 ## 18. Reviews grow their own practice pool via AI once the authored ones are exhausted (2026-09-14)
 
+> **Superseded (2026-12-02, §77):** reviews no longer generate questions; `ReviewPracticeGenerator` is deleted.
+
 **Decision.** A review is still "the least-recently-attempted practice of the lesson" (`Planner::pickPractice`), unchanged. What's new: before picking, `Planner::pickReviewPractice()` checks whether the learner has already attempted *every* practice in the lesson's pool at least once; if so, `ReviewPracticeGenerator` asks Gemini for one new practice (never `mcq`, to avoid the option-consistency failure in §5), validates it the same way `CourseImporter` validates authored ones, and adds it to the lesson permanently as `activities.generated = true`. The normal rotation then picks it — freshest first, since it has no attempts yet. Nothing else about spaced repetition changed: intervals, the 3-reviews/day cap and the mastery deltas (§3) are untouched, and there is still no pre-review recap screen — a review opens straight on the question. `content:import --prune` skips `generated` rows so re-importing a course never deletes them. A generation failure (no `GEMINI_API_KEY`, network, bad output) is caught and reported, and the learner silently gets the normal authored rotation instead — never blocked.
 
 **Why.** Most lessons ship with only 2-3 authored practices; a learner reviewing the same lesson for months eventually just re-sees the same question, memorizing the answer rather than the skill. Generating a fresh one only when the pool is actually exhausted (rather than every review) keeps the Gemini cost/latency rare instead of paid on every review, while the pool still grows over time so variety compounds. Content stays authored everywhere else (§6, §12) — this is a narrow, explicit exception scoped to the review path only.
@@ -995,6 +997,8 @@ Owner still needs to: (1) actually run the upload for all courses (started, in p
 
 ## 66. Reviews only ever show a practice the learner has never answered (owner request, 2026-10-03)
 
+> **Partly superseded (2026-12-02, §77):** still true for MCQs used in a review; the generation fallback is gone, and review-note questions repeat by design, days apart.
+
 **Decision.** `Planner::pickReviewPractice()` now returns the lowest-id practice of the lesson with **no finished attempt** by this learner (any result counts as «done» — correct, hinted, partial or incorrect; an open `started` attempt or an `abandoned` one does not). When the whole pool has been attempted it still asks `ReviewPracticeGenerator` for a fresh one (§18) and picks that. If generation fails, the lesson gets **no review item that day** instead of falling back to the least-recently-attempted practice (the old §18 fallback, now removed).
 
 **Why.** Owner: a review should never re-show a practice the learner has already done — repeating one tests memory of the answer, not the skill.
@@ -1065,6 +1069,8 @@ Owner still needs to: (1) actually run the upload for all courses (started, in p
 
 **Supersedes.** §2 (planner) and §19 (video days), §68 (Home as today's plan), §18 (no recap, no MCQ in reviews; generation is still a narrow exception), and the review-selection part of §66 (never an answered question — kept, now enforced in `ReviewQueue::questionFor`). §11's «dark-first» becomes light-first.
 
+> **Superseded in part (2026-12-02):** the review part of this section (recap screen, generated questions, «این سوال مشکل داره», consequence (1)) is replaced by §77 — the daily review no longer calls Gemini. The rest (one lesson page, no plan, Home as the course list, light theme) stands.
+
 **Consequences / follow-ups.** (1) A due review whose lesson has no unanswered authored MCQ calls Gemini when «شروع مرور» is pressed; on failure that lesson is skipped and stays due, and the Home count can include lessons that fail. (2) Generated questions are shared between learners; a report retires them for everyone. (3) `public/build` must be rebuilt after the Tailwind changes (done in the same change). (4) Dropping `plan_items` and the unused enrollment columns is left for a migration.
 
 ## 71. A taken course can be cancelled (owner request, 2026-11-10)
@@ -1116,4 +1122,96 @@ New order (`category_order`): 1) راهنمای کامل تبدیل‌شدن ب�
 **Process.** Drop first (empty `[]` files, so the validator still sees a practices file), then rewrite section by section. `course-overview` and `course-closeout` stay practice-free; `course-closeout` got `key_points` so `validate.py` is clean (0 warnings). Old practice keys were not reused (new questions), so learner records on removed practices are deleted by `content:import --prune` (what `deploy.php` runs).
 
 **Sidebar (same day).** The lesson-done event now carries the lesson id; the sidebar updates its tick, counters, bar and «تمرین مونده» flag live, and the active lesson row has an accent tint distinct from the section headers.
+
+
+## 77. Review notebook: auto-advance, a written note per lesson, staged questions without Gemini (owner request, 2026-12-01, approved plan; implemented 2026-12-02)
+
+**Problem.** «شروع مرور» timed out on the host: when a due lesson had no unanswered authored MCQ, `ReviewQueue::start` called Gemini synchronously (up to 3 tries per lesson, up to 10 lessons). And a review was only a quiz — nothing to re-read, no rhythm.
+
+### 77.1 Auto-advance after a video
+
+When a video ends (`player.on('ended')` dispatches a bubbling `video-ended`): the lesson's next video is picked and played (`playVideoAt`); after the last video the lesson page shows a 5-second countdown with «لغو» / «همین الان» — to `#practices` when the lesson has unsolved practices, else to the next lesson; nothing when neither exists. Fullscreen is exited before scrolling. The countdown target is decided server-side (`data-auto-advance`); the session pane, which also renders `lesson-content`, has no listener and does nothing.
+
+### 77.2 The review note format
+
+One optional file per lesson, `lessons/<slug>.review.json` (AUTHORING §10): `gist` (one sentence), `hook` (2–3 words), exactly 3 `points`, `example` `{video, analogy}`, optional `diagram` (inline SVG), `mistake`, `connects_to` `[{lesson, why}]`, `checks` and `reflect`. Plus one optional `comparisons.json` per course: `{key, title, a, b, rows[{label,a,b}], when{a,b}, lessons[]}`.
+
+Settled while implementing:
+- **Checks start with exactly one question per level in stage order** (recall, why, apply, scenario); up to four extra checks may follow. «با زحمت» asks a *different* question of the same level only where an extra one exists; with the standard four it repeats the level's question days later. Authoring a second question for every level would add ~30% to the writing for a button pressed rarely; revisit if repeats show up in practice.
+- **Highlight is `==text==`** inside inline Markdown — the yellow marker of the approved design.
+- **Diagrams carry no colours.** They use classes (`box`, `accent`, `new`, `line`, `muted`, `strong`) that the notebook styles for both themes; the validator rejects scripts, event handlers, links, `<image>`/`<use>` and hex `fill`/`stroke`, and the importer re-checks before storing. The SVG is authored by us, never by learners or Gemini.
+- **Word budget** (gist + points + example + mistake ≈ 120 words) is a validator warning past 130, not an error. The owner's sample from the plan was 148 words; it was tightened to 128 when committed.
+- A comparison lists every related lesson; the card is eligible for a review only when all of them are done (one lesson is allowed when both concepts live in it).
+
+### 77.3 Storage, and how the review stage relates to `numeric_mastery` and `level`
+
+- `lessons.review_note` (JSON, nullable) holds the validated note; `comparisons` (per course, replaced wholesale on import, `lesson_slugs` JSON) holds the cards; `mastery_records.review_stage` (1–4, nullable) is the learner's place on the ladder. The importer validates notes and cards before writing (same rules as `validate.py` minus the advisory ones) and rejects unsafe SVG.
+- **Two signals, one writer.** `MasteryService::applyAttempt` stays the only writer. `numeric_mastery` / `level` keep moving by the §3 deltas for every attempt (badges, weak spots and the course page keep their meaning). A self-rated review is stored as a finished attempt whose `result_status` encodes the button — «راحت» = `correct` (+120), «با زحمت» = `correct_with_hint` (+50), «یادم نبود» = `incorrect` (−150) — so no new delta table.
+- **The stage owns the date.** A review moves the stage — forgot → 1, hard → same, easy → +1 (max 4); an MCQ answered in a review counts as easy when right and forgot when wrong — and `next_review_due_at` = start of day + 1/3/7/21 days for the new stage. Any other attempt (practice, lesson done) only puts a record that has no stage yet onto the ladder, at the stage of its new level; once a lesson is on the ladder, only reviews move its date. A finished lesson therefore starts at stage 1, due tomorrow — as before.
+- **Why the stage is not derived from the level.** The ladder is the owner's rule (forgot → tomorrow whatever the history; easy climbs exactly one rung), and the level jumps by deltas that also include practices. Deriving one from the other would either break the ladder or the §3 numbers. The intervals happen to match (§3 level intervals are also 1/3/7/21), which made the backfill trivial: the migration sets `review_stage` from `level` (learning 1, familiar 2, proficient 3, mastered 4), so no existing due date moves.
+- **Undo.** `applyAttempt` returns a snapshot of the record before the change; the review's «برگرد» puts it back with `MasteryService::restore`.
+
+### 77.4 The notebook page (`/notebook`)
+
+- **List**: course → section → lesson, only lessons whose lesson item is done (§65), across every course the learner finished a lesson in (also a course they later cancelled — the notebook is reference material, the review queue still follows enrollments). Each row has the hook and the next review date (yellow «امروز» when due, else «فردا» / «N روز دیگه»); sections show «done of total»; the first section is open. «مقایسه‌ها» per course lists cards whose lessons are all done.
+- **Search** is a plain GET `?q=` matched in PHP against title, section and every written part of the note (the JSON column stores escaped Unicode, so SQL `LIKE` on Persian would miss); the result keeps the tree, opens every section and shows each hit's gist.
+- **Note page** (`notebook/{course}/{lesson}`): header (title, hook, course · section · position, next review and stage), then `<x-review-note>` — the eight parts on ruled paper; checks are `<details>` that open with one tap; «ربطش به» links to the related lesson's note when it is done, else to the lesson; comparisons that include the lesson appear as part 7. A lesson without a note shows its `key_points` / `common_mistakes` on the same paper. An unfinished lesson redirects to its lesson page. Comparison page: `notebook/{course}/compare/{key}`.
+- **Look**: the approved design — ruled lines, red margin on the start side, ink blue, `==highlight==` as a yellow marker — as `.nb*` classes with light and dark values. «دفترچه» sits next to «خانه» in the main menu (and the mobile menu).
+
+**Test environment fix (same change).** `DeployTest`'s `/_ops/update` case really ran `config:cache` / `route:cache` and left them in `bootstrap/cache`; every later `php artisan` and test run then read a stale testing config (DB `:memory:`, an old APP_KEY, `APP_LOCALE=fa`) and a stale route table. The test now clears the caches after itself, `phpunit.xml` carries its own test `APP_KEY`, and `config/app.php` defaults the locale to `fa` (the app is Persian-only; production already sets it).
+
+### 77.5 The daily review without Gemini (replaces the review part of §70)
+
+**Fix.** «شروع مرور» never calls an AI model any more: `ReviewQueue` has no generator dependency, `ReviewPracticeGenerator`, the «این سوال مشکل داره» report route and `MasteryService::revertAttempt` are deleted. Every card is built from authored content in one or two queries, so no lesson can error or wait. AI-made questions from before stay in the database (excluded from practices, never asked again).
+
+**Queue.** Due lessons of active enrollments, oldest first, at most 10 a day (finished review cards of today count); those ten are interleaved round-robin by (course, section), and `start()` also skips the section reviewed last when another one is due. The open card is always resumed first.
+
+**Which card a lesson gets** (`ReviewQueue::openCard`):
+1. an authored 4-option practice of the lesson the learner never finished — graded by rule; right = easy (stage +1), wrong = forgot (stage 1, the full note opens);
+2. from stage 2, a comparison card including the lesson once every lesson of the pair is done — at most one comparison a day and the same one at most every 14 days («گاهی»);
+3. the note's check of the stage's level (1 recall, 2 why, 3 apply, 4 scenario); when the same level was asked last time (e.g. after «با زحمت»), the next check of that level if the note has one;
+4. a lesson without a note: «X درباره‌ی چی بود؟» and, as the answer, its `key_points` / `common_mistakes`.
+Cards 2–4 are attempts on the lesson's learn activity with `evidence.source = review` and `kind`, `stage`, `check` / `comparison_id`.
+
+**Page** (`reviews/{attempt}`; old `session/{attempt}` links of reviews redirect there): progress «N از M» and a bar; the question alone on ruled paper with «اول تو ذهنت جواب بده» and «جوابو نشون بده»; then the answer, the hook, «یادداشت کامل ←» (inline, the same `<x-review-note>` as the notebook), from stage 3 an optional «کار خودت» question, and three buttons labelled with their next interval — «یادم نبود» (stage 1, tomorrow), «با زحمت» (same stage), «راحت» (next stage). After a rating: what happens next, «برگرد» for 8 seconds (server accepts it for 120 s; `AttemptSession::undoRating` restores the record snapshot and reopens the card on its answer), and «مرور بعدی» which goes on by itself after 6 seconds unless the learner pressed «یادم نبود» (the note is open to read), opened the note, or chose «بسه برای امروز». `GET reviews/go` starts a review from a plain link (the notification).
+
+**Home.** The review card says «N درس منتظر مرورن» with «حدود M دقیقه» (1.5 minutes a card) and links the notebook.
+
+**Supersedes** in §70: «A review is a recap and one 4-option question» (no recap screen any more; the note is behind a link), generated questions and their report path, and consequence (1). §66's «never repeat an answered practice» still holds for MCQs; note checks do repeat by design, days apart, one level at a time.
+
+## 78. Phone install and the nightly review reminder: PWA, Web Push, cron (owner request, 2026-12-01; implemented 2026-12-02)
+
+Ported from English OS, which runs the same setup on the same cPanel host.
+
+### 78.1 PWA
+
+- `public/manifest.webmanifest` (`lang: fa`, `dir: rtl`, standalone, `start_url /`, light `#f1f3f7`), icons drawn from `favicon.svg` (headless Chrome, transparent): `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (full-bleed, mark inside the 80% safe zone), `apple-touch-icon.png` (180, full-bleed), `badge-96.png` (white mark on transparent: Android uses only the alpha of the status-bar badge).
+- `public/sw.js` has **no cache at all** — not even English OS's small icon cache: SkillOS pages always need the server, and the owner asked for no offline cache. `activate` deletes any cache an old version may have left; a no-op `fetch` handler keeps older Chrome treating the app as installable. Push handlers come with §78.2.
+- `layouts/head` links the manifest and apple-touch icon, keeps `beforeinstallprompt` on `window`, and `theme-color` follows the light/dark toggle. `app.js` registers the worker only in a secure context.
+- Install offer: `<x-install-banner>` on every app page («الان نه» hides it 7 days, an accepted install 30), and «نصب روی گوشی» in the account menu whenever Chrome offers installing. On the host, the document root is `public/` and `.cpanel.yml` copies every file, so `sw.js` is served from `/` (its scope).
+
+### 78.2 Web Push
+
+- Package `laravel-notification-channels/webpush` ^13 (owner-approved; pulls `minishlink/web-push` and the `web-token` libraries; nothing existing changed in `composer.lock`). `config/webpush.php` copied from English OS (`WEBPUSH_PROXY`, 10 s timeout, 5 s connect), `push_subscriptions` migration as English OS's (endpoint up to 1024, ascii, unique), `User` uses `HasPushSubscriptions`.
+- **Provider registered by hand** in `bootstrap/providers.php` — English OS commit 913087fe: the host can serve a `bootstrap/cache/packages.php` built before the package existed, and then every push fails with "ReportHandlerInterface is not instantiable".
+- **No Livewire here**, so the switch is plain Alpine (`resources/js/push.js`, `<x-push-toggle>`) posting to `POST/DELETE push-subscriptions` (throttled 20/min). The subscription is always saved against the signed-in user; the same endpoint re-saved moves to the current user (a shared phone). A subscribed device re-saves once per page load, so a subscription the server lost heals itself. The switch lives in Profile › «یادآوری مرور» and hides itself when the server has no VAPID key; a failed subscribe says to try once with a VPN (the push services can be unreachable from Iranian networks).
+- `sw.js` gained `push` (rtl/fa, icon + badge, `actions` from the payload) and `notificationclick` (only ever opens a page of our own origin).
+- `.env.example` / `.env.production.example`: `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `WEBPUSH_PROXY`; generate once with `php artisan webpush:vapid --show` and never rotate (rotating drops every subscription).
+
+### 78.3 The nightly review reminder
+
+- `users`: `review_reminder_enabled` (default on), `review_reminder_time` (`HH:MM`, default `20:30`), `last_review_reminder_on`, `review_reminder_snoozed_until`. Times are the app timezone (Asia/Tehran, §68) — SkillOS has no per-user timezone, unlike English OS. Profile › «یادآوری مرور» sets on/off and the time; a time that has already passed today starts tomorrow instead of buzzing at once.
+- `review:send-reminders` (English OS's `SendsScheduledPush` pattern, trimmed: no bell, no quiet hours, no daily cap) runs every minute via `Schedule::call` in `routes/console.php` — the host disables `proc_open`, so `Schedule::command` (a child process) would fail. It sends only to users with the reminder on and a push subscription, within 60 minutes after their time, once per day (marked *before* sending so a slow push service is not retried every minute), and only when reviews are due **and** none was done today. A refused push is logged at error level.
+- Text: title «مرور امروز», body «N درس منتظر مرورن؛ حدود M دقیقه.» (1.5 min a card, `ReviewQueue::estimatedMinutes`); tag `review-reminder` with renotify.
+- Buttons, both in `sw.js` `notificationclick`: «شروع مرور» (and a tap on the alert) opens `GET reviews/go`, which starts the first card directly; «یه ساعت دیگه» POSTs a **signed, 12-hour** `reminders/{user}/snooze` URL in the background (no window). The snooze route sits outside the `web` group (like `/_ops`) because the service worker has no CSRF token and may have no session; the signature is the authorization. The command then sends once more an hour later (still only if reviews are due and none done) and clears the snooze.
+
+### 78.4 Cron and push health
+
+- `/_ops/health?token=…` (same token guard as every `/_ops` action) prints: the time and timezone; **cron** — `ok`, `STALE` (> 150 s) or `NEVER RAN`, from a heartbeat the scheduler writes every minute (`Schedule::call` → `Cache::forever('scheduler:last-run')`, English OS's pattern; the cache store is the database in production); the **VAPID** subject and keys (missing / invalid length / set, never printed in full); **`WEBPUSH_PROXY`** (or «direct»); subscription counts; users with the reminder on and a phone; the last day a reminder went out. `&push=<email>` (or `&push=admins`) sends `HealthCheckPush` to that user's phones and prints each push service's answer (accepted, or the reason and whether the subscription expired).
+- `WEBPUSH_PROXY` is read by `config/webpush.php` (`client_options.proxy`, 10 s timeout, 5 s connect), so a host that cannot reach FCM can send through a proxy without code changes.
+- README «Nightly review reminder: VAPID keys and cron» is the owner's checklist: generate keys once, the cPanel cron line (`* * * * *` … `artisan schedule:run`), the health check, and the phone steps (Add to Home screen, turn notifications on, a VPN once if subscribing fails).
+
+### 78.5 Status (2026-12-02)
+
+S-72 tasks 1–11 are done; the notes for the other courses (the plan's task 12) are not started, on the owner's instruction. Left to the owner on the host: the cPanel cron job, the VAPID keys in `.env`, and on the phone Add to Home screen + turning notifications on (README «Nightly review reminder»). Then `/_ops/health?token=…&push=<email>` confirms the whole chain.
 

@@ -3,6 +3,7 @@
 namespace App\Services\Content;
 
 use App\Models\Activity;
+use App\Models\Comparison;
 use App\Models\Course;
 use App\Models\Lesson;
 use Illuminate\Support\Facades\DB;
@@ -19,8 +20,14 @@ class CourseImporter
 
     public const DIFFICULTIES = ['intro', 'core', 'stretch'];
 
+    /** Review-note question levels, one per review stage (DECISIONS.md §77). */
+    public const CHECK_LEVELS = ['recall', 'why', 'apply', 'scenario'];
+
+    /** What an authored diagram may never contain — it is printed into the page as is. */
+    public const SVG_FORBIDDEN = '/<\s*(script|foreignObject|iframe|image|use)\b|\son\w+\s*=|javascript:|href\s*=/i';
+
     /**
-     * @return array{course: Course, lessons: int, practices: int, pruned: int}
+     * @return array{course: Course, lessons: int, practices: int, pruned: int, notes: int, comparisons: int}
      */
     public function import(string $slug, bool $prune = false, ?string $root = null): array
     {
@@ -35,8 +42,9 @@ class CourseImporter
         $this->requireKeys($data, ['title', 'lessons'], 'course.json');
 
         $lessonsData = $this->validateLessons($data['lessons'], $dir);
+        $comparisons = $this->readComparisons($dir, array_column($lessonsData, 'slug'));
 
-        return DB::transaction(function () use ($slug, $dir, $data, $lessonsData, $prune) {
+        return DB::transaction(function () use ($slug, $dir, $data, $lessonsData, $comparisons, $prune) {
             $course = Course::updateOrCreate(['slug' => $slug], [
                 'title' => $data['title'],
                 'description' => $data['description'] ?? null,
@@ -61,6 +69,7 @@ class CourseImporter
                     'common_mistakes' => $ld['common_mistakes'] ?? [],
                     'attachments' => $this->attachments($data, $ld),
                     'estimated_minutes' => (int) ($ld['estimated_minutes'] ?? 10),
+                    'review_note' => $ld['review_note'],
                 ]);
                 $lessonsBySlug[$ld['slug']] = $lesson;
 
@@ -137,7 +146,29 @@ class CourseImporter
                 $pruned = $course->lessons()->whereNotIn('slug', array_keys($lessonsBySlug))->delete();
             }
 
-            return ['course' => $course, 'lessons' => count($lessonsData), 'practices' => $practiceCount, 'pruned' => $pruned];
+            // Comparison cards carry no learner state: replace wholesale.
+            $course->comparisons()->delete();
+            foreach ($comparisons as $order => $c) {
+                $course->comparisons()->create([
+                    'key' => $c['key'],
+                    'order' => $order,
+                    'title' => $c['title'],
+                    'a' => $c['a'],
+                    'b' => $c['b'],
+                    'rows' => $c['rows'],
+                    'when_to_use' => $c['when'],
+                    'lesson_slugs' => $c['lessons'],
+                ]);
+            }
+
+            return [
+                'course' => $course,
+                'lessons' => count($lessonsData),
+                'practices' => $practiceCount,
+                'pruned' => $pruned,
+                'notes' => count(array_filter(array_column($lessonsData, 'review_note'))),
+                'comparisons' => count($comparisons),
+            ];
         });
     }
 
@@ -197,6 +228,9 @@ class CourseImporter
             $practicesFile = "$dir/lessons/{$ld['slug']}.practices.json";
             $ld['practices'] = File::exists($practicesFile) ? $this->validatePractices($this->readJson($practicesFile), $practicesFile) : [];
 
+            $noteFile = "$dir/lessons/{$ld['slug']}.review.json";
+            $ld['review_note'] = File::exists($noteFile) ? $this->validateReviewNote($this->readJson($noteFile), $noteFile, $slugs) : null;
+
             $out[] = $ld;
         }
 
@@ -241,6 +275,80 @@ class CourseImporter
         }
 
         return $practices;
+    }
+
+    /**
+     * The shape the notebook and the review rely on (AUTHORING §10). `validate.py` checks the
+     * same rules plus the advisory ones (word budget, analogy present).
+     *
+     * @param  array<string, mixed>  $note
+     * @param  array<int, string>  $slugs
+     * @return array<string, mixed>
+     */
+    protected function validateReviewNote(array $note, string $file, array $slugs): array
+    {
+        $where = basename($file);
+        $this->requireKeys($note, ['gist', 'hook', 'points', 'example', 'mistake', 'checks', 'reflect'], $where);
+
+        if (! is_array($note['points']) || count($note['points']) !== 3) {
+            throw new ImportException("$where: exactly 3 points are required.");
+        }
+        if (! is_array($note['example']) || (empty($note['example']['video']) && empty($note['example']['analogy']))) {
+            throw new ImportException("$where: example must be {video, analogy}.");
+        }
+
+        $levels = array_map(fn ($check) => is_array($check) && ! empty($check['q']) && ! empty($check['a']) ? ($check['level'] ?? null) : null, (array) $note['checks']);
+        if (array_slice($levels, 0, 4) !== self::CHECK_LEVELS || count($levels) > 8 || array_diff($levels, self::CHECK_LEVELS) !== []) {
+            throw new ImportException("$where: checks must start with recall, why, apply, scenario (each with q and a), at most 8.");
+        }
+
+        foreach ($note['connects_to'] ?? [] as $link) {
+            if (! in_array($link['lesson'] ?? null, $slugs, true) || empty($link['why'])) {
+                throw new ImportException("$where: connects_to needs a lesson of this course and a why.");
+            }
+        }
+
+        if (isset($note['diagram'])) {
+            $svg = trim((string) $note['diagram']);
+            if (! str_starts_with($svg, '<svg') || ! str_ends_with($svg, '</svg>') || preg_match(self::SVG_FORBIDDEN, $svg)) {
+                throw new ImportException("$where: diagram must be a plain <svg> without scripts, handlers or links.");
+            }
+        }
+
+        return array_intersect_key($note, array_flip(['gist', 'hook', 'points', 'example', 'diagram', 'mistake', 'connects_to', 'checks', 'reflect']));
+    }
+
+    /**
+     * content/<slug>/comparisons.json (optional).
+     *
+     * @param  array<int, string>  $slugs
+     * @return array<int, array<string, mixed>>
+     */
+    protected function readComparisons(string $dir, array $slugs): array
+    {
+        $file = "$dir/comparisons.json";
+        if (! File::exists($file)) {
+            return [];
+        }
+
+        $keys = [];
+        $comparisons = array_values($this->readJson($file));
+        foreach ($comparisons as $i => $c) {
+            $where = "comparisons.json [$i]";
+            $this->requireKeys($c, ['key', 'title', 'a', 'b', 'rows', 'when', 'lessons'], $where);
+            if (in_array($c['key'], $keys, true)) {
+                throw new ImportException("$where: duplicate key \"{$c['key']}\".");
+            }
+            $keys[] = $c['key'];
+            if (! is_array($c['rows']) || count($c['rows']) < 2 || empty($c['when']['a']) || empty($c['when']['b'])) {
+                throw new ImportException("$where: needs at least 2 rows and when.a / when.b.");
+            }
+            if (! is_array($c['lessons']) || array_diff($c['lessons'], $slugs) !== []) {
+                throw new ImportException("$where: lessons must be slugs of this course.");
+            }
+        }
+
+        return $comparisons;
     }
 
     /**

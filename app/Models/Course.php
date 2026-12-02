@@ -27,6 +27,11 @@ class Course extends Model
         return $this->hasMany(Lesson::class)->orderBy('order')->chaperone();
     }
 
+    public function comparisons(): HasMany
+    {
+        return $this->hasMany(Comparison::class)->orderBy('order');
+    }
+
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);

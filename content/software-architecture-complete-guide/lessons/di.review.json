@@ -1,0 +1,52 @@
+{
+  "gist": "Dependency Injection یعنی ==یه نفر دیگه پیاده‌سازی رو به اینترفیس تزریق کنه==، بدون اینکه کلاس صدازننده بدونه کدومه.",
+  "hook": "تزریق از بیرون",
+  "points": [
+    "**Factory method**: `GetInstance()` تصمیم می‌گیره کدوم کلاس ساخته بشه؛ ساده (همیشه یکی)، با پارامتر، یا از ==فایل پیکربندی== (مثلاً نوع دیتابیس DAL).",
+    "حتی factory ساده‌ای که همیشه یه کلاس برمی‌گردونه ارزش داره: اتصال محکم برداشته شده.",
+    "**Constructor injection**: وابستگی‌ها از constructor میان؛ بزرگ‌ترین مزیتش ==تست راحت با mock==ـه."
+  ],
+  "example": {
+    "video": "`OrderService` که `ILogger` رو توی constructor می‌گیره؛ توی تست با یه `MockLogger` بی‌کار ساخته می‌شه و خودش خبر نداره.",
+    "analogy": "آشپز رستوران نمی‌ره بازار؛ مواد رو صبح جلوش می‌ذارن. توی مسابقه‌ی آشپزی هم همون آشپز با مواد دیگه کار می‌کنه."
+  },
+  "diagram": "<svg viewBox=\"0 0 420 140\" role=\"img\" aria-label=\"OrderService از constructor یه ILogger می‌گیره؛ توی برنامه FileLogger و توی تست MockLogger تزریق می‌شه\"><rect class=\"box\" x=\"140\" y=\"8\" width=\"140\" height=\"30\" rx=\"6\"/><text x=\"210\" y=\"28\" text-anchor=\"middle\">OrderService</text><text class=\"muted\" x=\"330\" y=\"28\" text-anchor=\"middle\">constructor</text><g class=\"line\"><line x1=\"210\" y1=\"38\" x2=\"210\" y2=\"54\"/></g><rect class=\"accent\" x=\"150\" y=\"54\" width=\"120\" height=\"32\" rx=\"6\"/><text class=\"strong\" x=\"210\" y=\"75\" text-anchor=\"middle\">ILogger</text><g class=\"line\"><line x1=\"210\" y1=\"86\" x2=\"95\" y2=\"106\"/><line x1=\"210\" y1=\"86\" x2=\"325\" y2=\"106\"/></g><rect class=\"box\" x=\"30\" y=\"106\" width=\"130\" height=\"28\" rx=\"6\"/><text x=\"95\" y=\"125\" text-anchor=\"middle\">FileLogger</text><rect class=\"box new\" x=\"260\" y=\"106\" width=\"130\" height=\"28\" rx=\"6\"/><text class=\"new\" x=\"325\" y=\"125\" text-anchor=\"middle\">MockLogger (تست)</text></svg>",
+  "mistake": "اینترفیس تعریف کردن ولی باز `new ConcreteClass()` توی همون کلاس؛ عملاً DI نیست.",
+  "connects_to": [
+    {
+      "lesson": "interfaces",
+      "why": "DI مکمل اینترفیس‌هاست."
+    },
+    {
+      "lesson": "testability",
+      "why": "constructor injection تست با mock رو ممکن می‌کنه."
+    },
+    {
+      "lesson": "the-factory-pattern",
+      "why": "همون factory method با جزئیات بیشتر."
+    }
+  ],
+  "checks": [
+    {
+      "level": "recall",
+      "q": "دو روش تزریق وابستگی که این درس معرفی می‌کنه کدوم‌ان؟",
+      "a": "Factory method (مثل `GetInstance`) و constructor injection."
+    },
+    {
+      "level": "why",
+      "q": "چرا factoryای که همیشه یه کلاس رو برمی‌گردونه هم ارزش داره؟",
+      "a": "چون کد صدازننده فقط با اینترفیس کار می‌کنه؛ فردا عوض کردن پیاده‌سازی فقط factory رو تغییر می‌ده."
+    },
+    {
+      "level": "apply",
+      "q": "DAL باید بسته به محیط با SQL Server یا MongoDB کار کنه، بدون تغییر کد. چطور؟",
+      "a": "Factory نوع دیتابیس رو از فایل پیکربندی می‌خونه و پیاده‌سازی مناسب `IRepository` رو برمی‌گردونه؛ BL فقط اینترفیس رو می‌بینه."
+    },
+    {
+      "level": "scenario",
+      "q": "تیم می‌گه تست `PaymentService` غیرممکنه چون داخلش درگاه بانک واقعی `new` می‌شه. به‌عنوان tech lead چه تغییری رو اولویت می‌دی؟",
+      "a": "درگاه رو پشت یه اینترفیس ببرید و از constructor تزریقش کنید؛ توی تست یه mock جاش می‌ذارید و منطق پرداخت بدون بانک واقعی تست می‌شه."
+    }
+  ],
+  "reflect": "توی پروژه‌تون وابستگی‌ها از کجا میان: factory، container DI، یا `new` پراکنده؟"
+}

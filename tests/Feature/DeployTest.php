@@ -48,6 +48,10 @@ class DeployTest extends TestCase
             ->assertSee('artisan config:cache → exit 0');
 
         $this->assertDatabaseHas('courses', ['slug' => 'sample-course']);
+
+        // The endpoint really caches config/routes/views; leaving them behind would pin every
+        // later run (tests, artisan) to this test's environment and route table.
+        $this->artisan('optimize:clear');
     }
 
     public function test_ops_delete_course_removes_a_course_and_refuses_without_a_slug(): void

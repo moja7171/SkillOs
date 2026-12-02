@@ -58,9 +58,20 @@ function openPage(url) {
     });
 }
 
+// The nightly review reminder's buttons (DECISIONS.md §78.3): «یه ساعت دیگه» (action
+// `snooze`) asks the server, in the background, to send it again in an hour; «شروع مرور»
+// (`start`) or a tap on the alert itself opens the first review card.
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
     const data = event.notification.data || {};
+
+    if (event.action === 'snooze' && data.snooze_url) {
+        event.waitUntil(
+            fetch(sameOrigin(data.snooze_url), { method: 'POST', credentials: 'omit' }).catch(() => {})
+        );
+        return;
+    }
+
     event.waitUntil(openPage(sameOrigin(data.url)));
 });
 

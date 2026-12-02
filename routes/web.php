@@ -9,6 +9,7 @@ use App\Http\Controllers\NotebookController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReviewReminderController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\SubtitleGlossaryController;
@@ -55,6 +56,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('push-subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('push-subscriptions.store');
     Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:20,1')->name('push-subscriptions.destroy');
+
+    Route::patch('profile/reminders', [ReviewReminderController::class, 'update'])->name('profile.reminders');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

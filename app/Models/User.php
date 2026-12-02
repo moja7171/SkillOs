@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
-#[Fillable(['name', 'email', 'password', 'is_admin'])]
+#[Fillable(['name', 'email', 'password', 'is_admin', 'review_reminder_enabled', 'review_reminder_time', 'last_review_reminder_on', 'review_reminder_snoozed_until'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -31,6 +31,9 @@ class User extends Authenticatable
             'password' => 'hashed',
             'streak_last_date' => 'date',
             'is_admin' => 'boolean',
+            'review_reminder_enabled' => 'boolean',
+            'last_review_reminder_on' => 'date',
+            'review_reminder_snoozed_until' => 'datetime',
         ];
     }
 

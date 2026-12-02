@@ -10,6 +10,7 @@
 
     <div class="hidden sm:flex gap-1 items-center">
         <x-nav-link :href="route('home')" :active="request()->routeIs('home')">خانه</x-nav-link>
+        <x-nav-link :href="route('notebook.index')" :active="request()->routeIs('notebook.*')">دفترچه</x-nav-link>
 
         <x-dropdown align="center" width="w-72" content-classes="py-1.5 bg-surface">
             <x-slot name="trigger">
@@ -51,6 +52,7 @@
                 </x-slot>
                 <x-slot name="content">
                     <x-dropdown-link :href="route('home')" @class(['bg-surface2' => request()->routeIs('home')])>خانه</x-dropdown-link>
+                    <x-dropdown-link :href="route('notebook.index')" @class(['bg-surface2' => request()->routeIs('notebook.*')])>دفترچه</x-dropdown-link>
                     <x-dropdown-link :href="route('courses.index')" @class(['bg-surface2' => $coursesActive && ! request()->query('category') && ! request()->boolean('mine')])>همه‌ی دوره‌ها</x-dropdown-link>
                     <x-dropdown-link :href="route('courses.index', ['mine' => 1])" @class(['bg-surface2' => $coursesActive && request()->boolean('mine')])>دوره‌های من</x-dropdown-link>
                     @foreach (\App\Models\Course::CATEGORIES as $cat)

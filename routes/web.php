@@ -5,6 +5,7 @@ use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\FriendsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LessonController;
+use App\Http\Controllers\NotebookController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SearchController;
@@ -36,6 +37,9 @@ Route::middleware('auth')->group(function () {
     Route::get('activities/{activity}', [SessionController::class, 'open'])->name('session.open');
     Route::get('activities/{activity}/start', [SessionController::class, 'resumeOrHome']);
     Route::post('reviews/start', [ReviewController::class, 'start'])->name('reviews.start');
+    Route::get('notebook', [NotebookController::class, 'index'])->name('notebook.index');
+    Route::get('notebook/{course}/compare/{comparison:key}', [NotebookController::class, 'comparison'])->scopeBindings()->name('notebook.comparison');
+    Route::get('notebook/{course}/{lesson:slug}', [NotebookController::class, 'show'])->scopeBindings()->name('notebook.show');
     Route::get('search', SearchController::class)->name('search');
     Route::get('friends', FriendsController::class)->name('friends');
     Route::get('weak-spots', WeakSpotsController::class)->name('weak-spots');

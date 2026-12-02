@@ -2,6 +2,8 @@
 
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Morilog\Jalali\Jalalian;
 
 if (! function_exists('fa_num')) {
@@ -27,6 +29,19 @@ if (! function_exists('fa_date')) {
         $carbon = $date instanceof CarbonInterface ? $date : Carbon::parse($date);
 
         return fa_num(Jalalian::fromCarbon($carbon)->format($format));
+    }
+}
+
+if (! function_exists('note_md')) {
+    /**
+     * Inline Markdown of a review-note field (DECISIONS.md §77): `code`, **bold**, and
+     * ==highlight== — the yellow marker. Raw HTML in the text is stripped.
+     */
+    function note_md(?string $text): HtmlString
+    {
+        $html = Str::inlineMarkdown((string) $text, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+
+        return new HtmlString(preg_replace('/==(.+?)==/u', '<mark>$1</mark>', $html));
     }
 }
 

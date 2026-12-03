@@ -1215,3 +1215,7 @@ Ported from English OS, which runs the same setup on the same cPanel host.
 
 S-72 tasks 1–11 are done; the notes for the other courses (the plan's task 12) are not started, on the owner's instruction. Left to the owner on the host: the cPanel cron job, the VAPID keys in `.env`, and on the phone Add to Home screen + turning notifications on (README «Nightly review reminder»). Then `/_ops/health?token=…&push=<email>` confirms the whole chain.
 
+
+## Fullscreen video turns to landscape (2026-12-03)
+
+Entering Plyr fullscreen calls `screen.orientation.lock('landscape')` and leaving it unlocks (`mountLandscapeFullscreen` in `resources/js/player.js`); portrait videos are left alone. Works on Android phones and tablets, including the installed app (the lock overrides the manifest's `portrait-primary` while fullscreen). iOS/iPadOS has no orientation lock, so there the learner still turns the device. Aparat iframes keep their own player's behaviour.

@@ -130,6 +130,13 @@
     .prose-fa blockquote { @apply border-s-2 border-line2 ps-3 text-muted; }
 }
 
+/* Touch fullscreen: the centre button stays with the controls as a pause button (player.js). */
+.player-shell .big-pause { display: none; }
+.player-shell .plyr--playing .plyr__control--overlaid .big-pause { display: block; left: 0; }
+.player-shell .plyr--playing .plyr__control--overlaid svg:not(.big-pause) { display: none; }
+.player-shell .is-touch-fullscreen.plyr--playing:not(.plyr--hide-controls) .plyr__control--overlaid { opacity: .9; visibility: visible; }
+.player-shell .is-touch-fullscreen .plyr__video-wrapper { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+
 /* Interactive subtitles (DECISIONS.md §73) */
 .player-shell .plyr__captions { pointer-events: none; z-index: 4; }
 .player-shell .iu { pointer-events: auto; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; border-radius: 3px; }

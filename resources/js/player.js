@@ -54,9 +54,9 @@ function mountLandscapeFullscreen(player, el) {
     player.on('exitfullscreen', () => screen.orientation?.unlock?.());
 }
 
-// Touch fullscreen (phones and tablets): the big centre button also pauses, and a tap on the right
-// or left third of the picture jumps forward or back by seekTime. The middle third only brings up
-// the controls.
+// Touch fullscreen (phones and tablets): the big centre button also pauses, and a double tap on the
+// right or left third of the picture jumps forward or back by seekTime; each further quick tap adds
+// another jump. A single tap only brings up the controls.
 function mountTouchFullscreen(player) {
     const { container, wrapper } = player.elements;
     const big = container.querySelector('.plyr__control--overlaid');
@@ -77,12 +77,32 @@ function mountTouchFullscreen(player) {
     // Plyr leaves fullscreen on a double click, which two quick skips would trigger.
     container.addEventListener('dblclick', (event) => { if (active()) event.stopPropagation(); }, true);
 
+    const hint = document.createElement('div');
+    hint.className = 'skip-hint';
+    hint.dir = 'rtl';
+    hint.hidden = true;
+    container.appendChild(hint);
+    let hintTimer;
+    const showHint = (side, seconds) => {
+        hint.dataset.side = side > 0 ? 'right' : 'left';
+        hint.textContent = `${seconds.toLocaleString('fa-IR')} ثانیه ${side > 0 ? 'جلو' : 'عقب'}`;
+        hint.hidden = false;
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => { hint.hidden = true; }, 700);
+    };
+
+    let last = { side: 0, at: 0, taps: 0 };
     wrapper.addEventListener('click', (event) => {
         if (!active()) return;
         const box = wrapper.getBoundingClientRect();
         const x = (event.clientX - box.left) / box.width;
-        if (x < 1 / 3) player.rewind();
-        else if (x > 2 / 3) player.forward();
+        const side = x < 1 / 3 ? -1 : (x > 2 / 3 ? 1 : 0);
+        const again = side !== 0 && side === last.side && event.timeStamp - last.at < 350;
+        last = { side, at: event.timeStamp, taps: again ? last.taps + 1 : 1 };
+        if (!again) return;
+        if (side > 0) player.forward();
+        else player.rewind();
+        showHint(side, (last.taps - 1) * player.config.seekTime);
     });
 }
 

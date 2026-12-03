@@ -1219,3 +1219,7 @@ S-72 tasks 1–11 are done; the notes for the other courses (the plan's task 12)
 ## Fullscreen video turns to landscape (2026-12-03)
 
 Entering Plyr fullscreen calls `screen.orientation.lock('landscape')` and leaving it unlocks (`mountLandscapeFullscreen` in `resources/js/player.js`); portrait videos are left alone. Works on Android phones and tablets, including the installed app (the lock overrides the manifest's `portrait-primary` while fullscreen). iOS/iPadOS has no orientation lock, so there the learner still turns the device. Aparat iframes keep their own player's behaviour.
+
+## Touch fullscreen: centre pause button and tap to skip (2026-12-03)
+
+On touch devices in fullscreen (`mountTouchFullscreen` in `resources/js/player.js`): the big centre button shows with the controls while playing, as a pause button; a single tap on the right third skips 5 s forward, on the left third 5 s back, and the middle third only brings up the controls. A tap that brings hidden controls back never presses the centre button under it, and double click no longer leaves fullscreen there (two quick skips would). Inline playback and desktop are unchanged.

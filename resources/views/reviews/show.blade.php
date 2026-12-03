@@ -212,7 +212,7 @@
 
         @if ($kind !== 'mcq' && $open)
             <form method="POST" action="{{ route('reviews.rate', $attempt) }}" x-show="stage === 'answer'" @if (empty($evidence['revealed'])) x-cloak @endif
-                  class="grid grid-cols-3 gap-2 sticky bottom-3" x-on:submit="sending = true">
+                  class="grid grid-cols-3 gap-2 sticky bottom-3" x-on:submit="setTimeout(() => sending = true)">
                 @csrf
                 <button type="submit" name="rating" value="forgot" :disabled="sending" class="rounded-xl py-2.5 px-1 text-center font-bold text-[14px] leading-[1.4] bg-surface" style="border: 1.5px solid var(--nb-red); color: var(--nb-red);">
                     یادم نبود<small class="block font-normal text-[12px] opacity-90">فردا</small>

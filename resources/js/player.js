@@ -43,6 +43,17 @@ function formatSpeed(value) {
     return `${Math.round(value * 100) / 100}×`;
 }
 
+// Fullscreen on a phone or tablet turns the screen to landscape by itself (except for a portrait
+// video), and leaving fullscreen gives the orientation back. Desktops refuse the lock and iOS has
+// no such API, so both just carry on as before.
+function mountLandscapeFullscreen(player, el) {
+    player.on('enterfullscreen', () => {
+        if (el.videoHeight > el.videoWidth) return;
+        screen.orientation?.lock?.('landscape').catch(() => { /* not supported here */ });
+    });
+    player.on('exitfullscreen', () => screen.orientation?.unlock?.());
+}
+
 // Compact speed-up / slow-down control in the control bar (a pro-player feel):
 // [−] shows the current speed as a pill [+] — the pill itself resets to 1×.
 // The settings menu always stays in sync via the shared speed option ladder.
@@ -201,6 +212,7 @@ export function mountPlayers(root = document) {
         // Speed +/- control added after the built-ins (near the settings button).
         mountSpeedControl(player);
         mountInteractiveCaptions(player, el);
+        mountLandscapeFullscreen(player, el);
 
         // Resume where the learner stopped (skip if near the start or the end).
         // Metadata may already be loaded before Plyr wires up, so try on both events.

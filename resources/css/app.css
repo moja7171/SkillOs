@@ -135,6 +135,10 @@
 .player-shell .plyr--playing .plyr__control--overlaid .big-pause { display: block; left: 0; }
 .player-shell .plyr--playing .plyr__control--overlaid svg:not(.big-pause) { display: none; }
 .player-shell .is-touch-fullscreen.plyr--playing:not(.plyr--hide-controls) .plyr__control--overlaid { opacity: .9; visibility: visible; }
+.player-shell .skip-hint { position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; padding: 8px 14px; border-radius: 99px; background: rgba(0, 0, 0, .65); color: #fff; font-family: 'Vazirmatn', Tahoma, sans-serif; font-size: 14px; white-space: nowrap; }
+.player-shell .skip-hint[data-side="left"] { left: 17%; }
+.player-shell .skip-hint[data-side="right"] { left: 83%; }
+.player-shell .skip-hint[hidden] { display: none; }
 .player-shell .is-touch-fullscreen .plyr__video-wrapper { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 
 /* Interactive subtitles (DECISIONS.md §73) */

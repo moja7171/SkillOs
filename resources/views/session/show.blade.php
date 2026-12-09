@@ -43,14 +43,20 @@
         </nav>
     </x-slot>
 
-        <div class="grid lg:grid-cols-2 min-h-[calc(100vh-56px)]">
+        {{-- Below lg the two panes would stack with the whole lesson (video/text) above the practice, so the
+             practice sat a screen or more down; there they become two tabs, practice first. --}}
+        <div x-data="{ pane: 'practice' }" class="grid lg:grid-cols-2 min-h-[calc(100vh-56px)] grid-rows-[auto_1fr] lg:grid-rows-1">
+            <div class="lg:hidden col-span-full flex gap-1.5 px-4 py-2 border-b border-line bg-surface sticky top-0 z-20">
+                <button type="button" class="btn btn-sm flex-1" :class="pane === 'practice' ? '' : 'btn-ghost'" @click="pane = 'practice'">تمرین</button>
+                <button type="button" class="btn btn-sm flex-1" :class="pane === 'learn' ? '' : 'btn-ghost'" @click="pane = 'learn'">درس (ویدیو و متن)</button>
+            </div>
             {{-- Learn pane --}}
-            <div class="border-b lg:border-b-0 lg:border-inline-end border-line overflow-y-auto lg:max-h-[calc(100vh-56px)]">
+            <div :class="pane === 'learn' ? '' : 'hidden lg:block'" class="border-b lg:border-b-0 lg:border-inline-end border-line overflow-y-auto lg:max-h-[calc(100vh-56px)]">
                 <x-lesson-content :lesson="$lesson" compact />
             </div>
 
             {{-- Practice pane --}}
-            <div class="flex flex-col bg-surface lg:max-h-[calc(100vh-56px)] overflow-y-auto" x-data="{ sending: false }">
+            <div :class="pane === 'practice' ? '' : 'hidden lg:flex'" class="flex flex-col bg-surface lg:max-h-[calc(100vh-56px)] overflow-y-auto" x-data="{ sending: false }">
                 <div class="px-6 pt-5 pb-4 border-b border-line">
                     <div class="text-[12.5px] font-semibold text-muted mb-1">صورت تمرین</div>
                     <div class="prose-fa">{!! Str::markdown($payload['prompt'] ?? '', ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}</div>

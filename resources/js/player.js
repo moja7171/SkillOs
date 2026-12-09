@@ -54,28 +54,27 @@ function mountLandscapeFullscreen(player, el) {
     player.on('exitfullscreen', () => screen.orientation?.unlock?.());
 }
 
-// Touch fullscreen (phones and tablets): the big centre button also pauses, and a double tap on the
-// right or left third of the picture jumps forward or back by seekTime; each further quick tap adds
-// another jump. A single tap only brings up the controls.
-function mountTouchFullscreen(player) {
+// Touch players (phones and tablets, inline and fullscreen alike): the big centre button also
+// pauses, and a double tap on the right or left third of the picture jumps forward or back by
+// seekTime; each further quick tap adds another jump. A single tap only brings up the controls.
+function mountTouchControls(player) {
     const { container, wrapper } = player.elements;
     const big = container.querySelector('.plyr__control--overlaid');
     if (!big || !wrapper) return;
-    big.insertAdjacentHTML('beforeend', '<svg class="big-pause" aria-hidden="true" focusable="false"><use href="/plyr.svg#plyr-pause"></use></svg>');
 
-    const active = () => container.classList.contains('is-touch-fullscreen');
-    player.on('enterfullscreen', () => container.classList.toggle('is-touch-fullscreen', window.matchMedia('(pointer: coarse)').matches));
-    player.on('exitfullscreen', () => container.classList.remove('is-touch-fullscreen'));
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+    container.classList.add('is-touch-player');
+    big.insertAdjacentHTML('beforeend', '<svg class="big-pause" aria-hidden="true" focusable="false"><use href="/plyr.svg#plyr-pause"></use></svg>');
 
     // The touch that brings hidden controls back must not also press the button that appears under it.
     let wasHidden = false;
     container.addEventListener('touchstart', () => { wasHidden = container.classList.contains('plyr--hide-controls'); }, true);
     container.addEventListener('click', (event) => {
-        if (active() && wasHidden && player.playing && big.contains(event.target)) event.stopPropagation();
+        if (wasHidden && player.playing && big.contains(event.target)) event.stopPropagation();
     }, true);
 
-    // Plyr leaves fullscreen on a double click, which two quick skips would trigger.
-    container.addEventListener('dblclick', (event) => { if (active()) event.stopPropagation(); }, true);
+    // Plyr toggles fullscreen on a double click, which two quick skips would trigger.
+    container.addEventListener('dblclick', (event) => event.stopPropagation(), true);
 
     const hint = document.createElement('div');
     hint.className = 'skip-hint';
@@ -93,7 +92,6 @@ function mountTouchFullscreen(player) {
 
     let last = { side: 0, at: 0, taps: 0 };
     wrapper.addEventListener('click', (event) => {
-        if (!active()) return;
         const box = wrapper.getBoundingClientRect();
         const x = (event.clientX - box.left) / box.width;
         const side = x < 1 / 3 ? -1 : (x > 2 / 3 ? 1 : 0);
@@ -265,7 +263,7 @@ export function mountPlayers(root = document) {
         mountSpeedControl(player);
         mountInteractiveCaptions(player, el);
         mountLandscapeFullscreen(player, el);
-        player.on('ready', () => mountTouchFullscreen(player));
+        player.on('ready', () => mountTouchControls(player));
 
         // Resume where the learner stopped (skip if near the start or the end).
         // Metadata may already be loaded before Plyr wires up, so try on both events.

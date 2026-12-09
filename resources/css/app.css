@@ -130,16 +130,16 @@
     .prose-fa blockquote { @apply border-s-2 border-line2 ps-3 text-muted; }
 }
 
-/* Touch fullscreen: the centre button stays with the controls as a pause button (player.js). */
+/* Touch players: the centre button stays with the controls as a pause button (player.js). */
 .player-shell .big-pause { display: none; }
 .player-shell .plyr--playing .plyr__control--overlaid .big-pause { display: block; left: 0; }
 .player-shell .plyr--playing .plyr__control--overlaid svg:not(.big-pause) { display: none; }
-.player-shell .is-touch-fullscreen.plyr--playing:not(.plyr--hide-controls) .plyr__control--overlaid { opacity: .9; visibility: visible; }
+.player-shell .is-touch-player.plyr--playing:not(.plyr--hide-controls) .plyr__control--overlaid { opacity: .9; visibility: visible; }
 .player-shell .skip-hint { position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; padding: 8px 14px; border-radius: 99px; background: rgba(0, 0, 0, .65); color: #fff; font-family: 'Vazirmatn', Tahoma, sans-serif; font-size: 14px; white-space: nowrap; }
 .player-shell .skip-hint[data-side="left"] { left: 17%; }
 .player-shell .skip-hint[data-side="right"] { left: 83%; }
 .player-shell .skip-hint[hidden] { display: none; }
-.player-shell .is-touch-fullscreen .plyr__video-wrapper { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.player-shell .is-touch-player .plyr__video-wrapper { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 
 /* Interactive subtitles (DECISIONS.md §73) */
 .player-shell .plyr__captions { pointer-events: none; z-index: 4; }
@@ -222,3 +222,10 @@
 .nb-cmp { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.6; background: var(--surface); }
 .nb-cmp th, .nb-cmp td { border: 1px solid var(--nb-line); padding: 5px 9px; text-align: start; vertical-align: top; }
 .nb-cmp th { color: var(--nb-blue); }
+
+/* Navigation feedback (app.js mountNavFeedback): top progress bar + spinner on the pressed button. */
+#nav-progress { position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 100; background: var(--accent); transform: scaleX(0); transform-origin: right; pointer-events: none; opacity: 0; }
+#nav-progress.active { opacity: 1; transform: scaleX(.85); transition: transform 8s cubic-bezier(.1, .8, .2, 1); }
+.is-loading { pointer-events: none; opacity: .7; cursor: progress; }
+.btn.is-loading::before { content: ''; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: nav-spin .7s linear infinite; }
+@keyframes nav-spin { to { transform: rotate(360deg); } }
